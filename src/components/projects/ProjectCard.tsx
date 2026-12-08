@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Dialog, DialogTrigger } from "@/components/ui/Dialog";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Project } from "@/types/projects";
@@ -19,14 +19,6 @@ import styles from "./ProjectCard.module.css";
 export function ProjectCard({ project }: { project: Project }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  // The photo is a background rather than an <img> so it can be oversized
-  // inside the frame; its URL is data, so it is set here instead of in the
-  // stylesheet.
-  useEffect(() => {
-    ref.current?.style.setProperty("--photo", `url("${project.image}")`);
-  }, [project.image]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -39,7 +31,16 @@ export function ProjectCard({ project }: { project: Project }) {
           setOpen(true);
         }}
       >
-        <div ref={ref} className={styles.photo} aria-hidden="true" />
+        <Image
+          src={project.image}
+          alt=""
+          fill
+          sizes="(min-width: 64rem) 33vw, 100vw"
+          className={styles.photo}
+          aria-hidden="true"
+          draggable={false}
+          unoptimized
+        />
         <div className={styles.scrim} aria-hidden="true" />
 
         <div className={styles.body}>

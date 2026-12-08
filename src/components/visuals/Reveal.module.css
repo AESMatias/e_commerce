@@ -37,6 +37,7 @@
 .reveal[data-shown="true"] {
   opacity: 1;
   transform: none;
+  will-change: auto;
 }
 
 /* Without JavaScript, or when motion is unwelcome, everything is simply

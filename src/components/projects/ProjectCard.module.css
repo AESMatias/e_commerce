@@ -25,16 +25,16 @@
   background-color: #0b1020;
   cursor: pointer;
   user-select: none;
-  -webkit-user-select: none;
+  transform: translate3d(0, 0, 0);
   transition:
     border-color var(--duration-base) var(--ease-out),
     box-shadow 420ms var(--ease-out),
-    translate 420ms var(--ease-out);
+    transform 420ms var(--ease-out);
 }
 
 .card:hover,
 .card:has(:focus-visible) {
-  translate: 0 -4px;
+  transform: translate3d(0, -4px, 0);
   box-shadow: var(--shadow-lift);
 }
 
@@ -42,45 +42,43 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-image: var(--photo);
-  background-position: center;
-  background-size: cover;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
 
-  /* Zoomed in and held back at rest, so there is somewhere to pull back to. */
-  scale: 1.16;
-  filter: brightness(0.72) saturate(0.92);
+  /* Zoomed in and dimmed over the dark backing at rest; hover pulls back and
+     restores full opacity without running a CSS filter pass. */
+  transform: scale(1.16);
+  opacity: 0.72;
+  backface-visibility: hidden;
   transition:
-    scale 620ms var(--ease-out),
-    filter 420ms var(--ease-out);
-  will-change: scale;
+    transform 620ms var(--ease-out),
+    opacity 420ms var(--ease-out);
 }
 
 .card:hover .photo,
 .card:has(:focus-visible) .photo {
-  scale: 1;
-  filter: brightness(1.04) saturate(1.05);
+  transform: scale(1);
+  opacity: 1;
 }
 
 /* The gradient shade over the photo: dark at the foot where the text sits,
-   clearing towards the top. It lifts a little on hover along with the photo. */
+   clearing towards the top. */
 .scrim {
   position: absolute;
   inset: 0;
   z-index: 1;
+  pointer-events: none;
   background-image: linear-gradient(
     to top,
     rgb(2 4 10 / 96%) 0%,
-    rgb(2 4 10 / 94%) 38%,
-    rgb(2 4 10 / 72%) 50%,
-    rgb(2 4 10 / 26%) 78%,
-    rgb(2 4 10 / 4%) 100%
+    rgb(2 4 10 / 93%) 38%,
+    rgb(2 4 10 / 70%) 50%,
+    rgb(2 4 10 / 22%) 78%,
+    rgb(2 4 10 / 0%) 100%
   );
-  transition: opacity 420ms var(--ease-out);
-}
-
-.card:hover .scrim,
-.card:has(:focus-visible) .scrim {
-  opacity: 0.94;
 }
 
 .body {
@@ -108,16 +106,15 @@
   height: 2rem;
   border: 1px solid rgb(255 255 255 / 28%);
   border-radius: 4px;
-  background-color: rgb(255 255 255 / 10%);
-  backdrop-filter: blur(4px);
+  background-color: rgb(255 255 255 / 12%);
   transition:
     border-color var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-out);
 }
 
 .techItem:hover {
-  border-color: currentColor;
-  background-color: rgb(255 255 255 / 18%);
+  border-color: currentcolor;
+  background-color: rgb(255 255 255 / 20%);
 }
 
 /* Each mark in its technology's own colour, so the row reads as logos. */
@@ -251,7 +248,6 @@
   text-align: left;
   cursor: pointer;
   user-select: none;
-  -webkit-user-select: none;
 }
 
 .nameButton:focus-visible {
@@ -305,6 +301,6 @@
 
   .card:hover .photo,
   .card:has(:focus-visible) .photo {
-    scale: 1.16;
+    transform: scale(1.16);
   }
 }
