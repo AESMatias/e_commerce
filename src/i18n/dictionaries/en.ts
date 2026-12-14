@@ -104,6 +104,24 @@ export const en = {
         url: "https://stradabikes.com/",
       },
       {
+        name: "ChalkTeX",
+        summary:
+          "A study tool for STEM students: it watches a whiteboard lecture, catches the board right before it is erased and turns it into editable LaTeX and a PDF.",
+        description:
+          "A live product for people who learn from recorded classes. Paste a YouTube video or a whole playlist and it finds the moments where the board is fullest, skips the ones where the teacher blocks it, reads the maths with a vision model and joins it with what was said out loud. The result is an editable LaTeX document and a PDF, plus a browser extension that answers questions about the exact second you are watching and files the answer in a searchable notes graph.",
+        highlights: [
+          "Adaptive board capture: it grabs more frames when the board changes a lot and fewer when it barely moves, always just before an erase",
+          "Editable LaTeX and PDF compiled in a locked-down sandbox, with a second pass to refine the document with AI",
+          "Browser extension for Firefox and Chrome that explains the current moment of a video, by voice or text",
+          "Notes graph that mixes meaning search, exact formula search and links between topics, kept apart for Spanish and English",
+          "Free trial without signing up, hard spending caps, and PayPal plans from US$2.99",
+        ],
+        image: "/projects/chalktex.webp",
+        icon: "/projects/icons/chalktex.svg",
+        tech: ["next", "python", "postgres", "openai"] as const,
+        url: "https://chalktext.barespec.com/",
+      },
+      {
         name: "FaroTrend",
         summary:
           "A digital culture, gaming, and technical guide portal powered by continuous data scraping and AI synthesis models.",
