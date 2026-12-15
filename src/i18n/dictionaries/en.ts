@@ -119,7 +119,7 @@ export const en = {
         image: "/projects/chalktex.webp",
         icon: "/projects/icons/chalktex.svg",
         tech: ["next", "python", "postgres", "openai"] as const,
-        url: "https://chalktext.barespec.com/",
+        url: "https://chalktex.barespec.com/",
       },
       {
         name: "FaroTrend",
