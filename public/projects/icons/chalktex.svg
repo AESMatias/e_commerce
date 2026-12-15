@@ -1,17 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="20%" r="80%">
-      <stop offset="0%" stop-color="#1b1f3b"/>
-      <stop offset="100%" stop-color="#07080f"/>
+    <radialGradient id="bg" cx="50%" cy="20%" r="85%">
+      <stop offset="0%" stop-color="#172042"/>
+      <stop offset="100%" stop-color="#090d1b"/>
     </radialGradient>
-    <linearGradient id="prism" x1="80" y1="64" x2="432" y2="448" gradientUnits="userSpaceOnUse">
+    <linearGradient id="g" x1="64" y1="40" x2="448" y2="472" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="50%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#c084fc"/>
+      <stop offset="52%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="c" x1="190" y1="170" x2="330" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <polygon points="256 76 416 168 416 344 256 436 96 344 96 168" fill="url(#prism)" fill-opacity="0.22" stroke="url(#prism)" stroke-width="18" stroke-linejoin="round"/>
-  <path d="M256 76v180m0 0 160-88m-160 88L96 168m160 88v180" stroke="url(#prism)" stroke-width="14" stroke-linecap="round"/>
-  <polygon points="256 178 320 215 320 295 256 332 192 295 192 215" fill="url(#prism)" fill-opacity="0.72"/>
+  <rect width="512" height="512" rx="115" fill="url(#bg)"/>
+  <g transform="translate(256 256) scale(0.76) translate(-256 -256)">
+    <polygon points="256 34 448 145 448 367 256 478 64 367 64 145" fill="url(#g)" fill-opacity="0.22" stroke="url(#g)" stroke-width="34" stroke-linejoin="round"/>
+    <path d="M256 34v222m0 0 192-111m-192 111L64 145m192 111v222" stroke="url(#g)" stroke-width="26" stroke-linecap="round" fill="none" opacity="0.92"/>
+    <polygon points="256 176 326 216 326 296 256 336 186 296 186 216" fill="url(#c)"/>
+  </g>
 </svg>

@@ -104,10 +104,10 @@ export const es: Dictionary = {
           "Un producto en línea para quienes estudian con clases grabadas. Pegas un video de YouTube o una playlist completa y encuentra los momentos en que la pizarra está más llena, descarta aquellos en que el profesor la tapa, lee las matemáticas con un modelo de visión y las une con lo que se dijo en voz alta. El resultado es un documento LaTeX editable y un PDF, además de una extensión de navegador que responde preguntas sobre el segundo exacto que estás viendo y guarda la respuesta en un grafo de apuntes con búsqueda.",
         highlights: [
           "Captura adaptativa de pizarra: saca más fotos cuando la pizarra cambia mucho y menos cuando casi no se mueve, siempre justo antes de un borrado",
-          "LaTeX editable y PDF compilado en un entorno aislado, con una segunda pasada para refinar el documento con IA",
+          "LaTeX editable junto a la vista previa del PDF compilado en sandbox, con exportación .zip para Overleaf y segunda pasada con IA",
           "Extensión para Firefox y Chrome que explica el momento actual de un video, por voz o por texto",
-          "Grafo de apuntes que combina búsqueda por significado, búsqueda exacta de fórmulas y enlaces entre temas, con español e inglés separados",
-          "Prueba gratis sin registrarse, límites duros de gasto y planes con PayPal desde US$2,99",
+          "Grafo de apuntes que combina búsqueda por significado, búsqueda exacta de fórmulas y prerrequisitos, con español e inglés separados",
+          "Prueba gratis sin registrarse, respaldos cifrados AES-256, límites duros de gasto y planes con PayPal desde US$2,99",
         ],
         image: "/projects/chalktex.webp",
         icon: "/projects/icons/chalktex.svg",
