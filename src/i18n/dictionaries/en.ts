@@ -110,11 +110,11 @@ export const en = {
         description:
           "A live product for people who learn from recorded classes. Paste a YouTube video or a whole playlist and it finds the moments where the board is fullest, skips the ones where the teacher blocks it, reads the maths with a vision model and joins it with what was said out loud. The result is an editable LaTeX document and a PDF, plus a browser extension that answers questions about the exact second you are watching and files the answer in a searchable notes graph.",
         highlights: [
-          "Adaptive board capture: it grabs more frames when the board changes a lot and fewer when it barely moves, always just before an erase",
-          "Editable LaTeX next to a live PDF compiled in a locked-down sandbox, with Overleaf .zip export and AI second pass",
-          "Browser extension for Firefox and Chrome that explains the current moment of a video, by voice or text",
-          "Notes graph that mixes meaning search, exact formula search and prerequisite links, kept apart for Spanish and English",
-          "Free trial without signing up, AES-256 encrypted backups, hard spending caps and PayPal plans from US$2.99",
+          "Adaptive board capture: 2.1x more complete boards than fixed-interval sampling, running 21x faster than real time in ~27 MB peak RAM",
+          "Editable LaTeX next to a live PDF compiled in a sealed Docker sandbox (--network=none, 30s limit), with Overleaf .zip export and AI repair",
+          "Hybrid RRF knowledge graph (symbols + BM25 + vectors + typed edges) hitting 93% top-1 accuracy in 8.4 ms across 1,000 notes",
+          "Browser extension for Firefox and Chrome that explains the exact second you are watching, with Spanish and English kept apart",
+          "Free trial with no card required, client-side AES-256-GCM encrypted backups and PayPal plans from US$2.99",
         ],
         image: "/projects/chalktex.webp",
         icon: "/projects/icons/chalktex.svg",
