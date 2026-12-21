@@ -33,6 +33,10 @@
   transition: scale 320ms var(--ease-out);
 }
 
+.object[data-paused] .art {
+  animation-play-state: paused;
+}
+
 /* Grows a little on hover; transforms do not move the layout around it. */
 .object:hover .art {
   scale: 1.12;

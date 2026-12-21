@@ -48,7 +48,7 @@ export default async function HomePage() {
         </EarthHero>
       </section>
 
-      <section id="advisor" className={`${styles.sectionAlt} ${styles.advisorSection}`}>
+      <section id="advisor" className={styles.sectionAlt}>
         <Container className={styles.advisorLayout}>
           <header className={styles.artHeader}>
             <Reveal from="right" className={styles.artObject}>
@@ -93,7 +93,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section id="how-it-works" className={`${styles.sectionAlt} ${styles.stepsSection}`}>
+      <section id="how-it-works" className={styles.sectionAlt}>
         <Container>
           <Reveal from="left" as="header" className={`${styles.sectionHeader} ${styles.centeredHeader}`}>
             <h2 className={text.heading}>{t.home.stepsTitle}</h2>
@@ -116,7 +116,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section id="projects" className={`${styles.section} ${styles.projectsSection}`}>
+      <section id="projects" className={styles.section}>
         <Container>
           <Reveal as="header" className={`${styles.sectionHeader} ${styles.centeredHeader}`}>
             <h2 className={text.heading}>{t.home.projectsTitle}</h2>

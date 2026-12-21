@@ -2,12 +2,7 @@
   /* Read by the "Compare packages" button, which lives in another module. */
   --cta-glow: 0;
   --cta-fg: var(--color-text);
-
-  /* The light that pulls back into the corners: white on the dark theme,
-     blue on the light one, where white would be invisible. */
-  --retreat-core: #1d4ed8;
-  --retreat-edge: #60a5fa;
-
+  --hover-line: #3b82f6;
 
   position: relative;
   display: flex;
@@ -18,118 +13,49 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
+  isolation: isolate;
   transition:
     border-color var(--duration-base) var(--ease-out),
-    border-radius 420ms var(--ease-out),
     translate 420ms var(--ease-out),
     box-shadow 420ms var(--ease-out);
 }
 
-/*
- * The white ring, shown only while the pointer is leaving: it runs from the
- * sides back into the four corners and fades. React marks that moment with
- * data-leaving, because CSS cannot tell entering from leaving.
- */
+/* Same slanted wipe as the buttons. */
 .card::before {
   position: absolute;
-  inset: -1px;
-  padding: 2px;
+  inset: 0;
+  z-index: -1;
   border-radius: inherit;
-  background-image:
-    radial-gradient(circle at 0% 0%, var(--retreat-core) 0%, var(--retreat-edge) 38%, transparent 72%),
-    radial-gradient(circle at 100% 0%, var(--retreat-core) 0%, var(--retreat-edge) 38%, transparent 72%),
-    radial-gradient(circle at 100% 100%, var(--retreat-core) 0%, var(--retreat-edge) 38%, transparent 72%),
-    radial-gradient(circle at 0% 100%, var(--retreat-core) 0%, var(--retreat-edge) 38%, transparent 72%);
-  background-position: 0 0, 100% 0, 100% 100%, 0 100%;
-  background-repeat: no-repeat;
+  background: linear-gradient(
+      118deg,
+      color-mix(in srgb, var(--color-accent) 16%, transparent) 0 16%,
+      color-mix(in srgb, var(--color-accent) 5%, transparent) 49.8%,
+      transparent 50%
+    )
+    100% 0 / 260% 100% no-repeat;
   content: "";
-  opacity: 0;
   pointer-events: none;
-  mask-image:
-    linear-gradient(#000 0 0),
-    linear-gradient(#000 0 0);
-  mask-clip: content-box, border-box;
-  mask-composite: exclude;
+  transition: background-position 460ms var(--ease-wipe);
 }
 
-.card[data-leaving="true"]::before {
-  /* An even curve: --ease-out is so front-loaded the retreat was over
-     before the eye caught it. */
-  animation: corner-retreat 180ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Rises while the blue is still fading, so one colour washes into the other
-   instead of swapping. */
-@keyframes corner-retreat {
-  0% {
-    background-size: 88% 88%;
-    opacity: 0;
-  }
-
-  35% {
-    opacity: 1;
-  }
-
-  100% {
-    background-size: 20% 20%;
-    opacity: 0;
-  }
-}
-
-/*
- * One ring of light masked to the card's outline. Each corner gradient has a
- * white core and a blue spread, so the same layer reads as blue along the
- * sides when it is wide and as white corners when it shrinks back.
- *
- * Entering, the geometry jumps straight to its wide state and only the light
- * fades in, so the sides light up without a visible sweep. Leaving, it
- * retreats slowly into the corners — that is when the white shows.
- */
-.card::after {
-  position: absolute;
-  inset: -1px;
-  padding: 2px;
-  border-radius: inherit;
-  background-image:
-    radial-gradient(circle at 0% 0%, #60a5fa 0%, #3b82f6 34%, transparent 72%),
-    radial-gradient(circle at 100% 0%, #60a5fa 0%, #3b82f6 34%, transparent 72%),
-    radial-gradient(circle at 100% 100%, #60a5fa 0%, #3b82f6 34%, transparent 72%),
-    radial-gradient(circle at 0% 100%, #60a5fa 0%, #3b82f6 34%, transparent 72%);
-  background-position: 0 0, 100% 0, 100% 100%, 0 100%;
-  background-repeat: no-repeat;
-  background-size: 26% 26%;
-  content: "";
-  opacity: 0;
-  pointer-events: none;
-  mask-image:
-    linear-gradient(#000 0 0),
-    linear-gradient(#000 0 0);
-  mask-clip: content-box, border-box;
-  mask-composite: exclude;
-  transition: opacity 300ms var(--ease-out);
-}
-
-.card:hover {
+.card:hover,
+.card:has(:focus-visible) {
   --cta-glow: 1;
   --cta-fg: #fff;
 
   z-index: 1;
-  border-color: transparent;
-  border-radius: 2px;
+  border-color: var(--hover-line);
 
-  /* Lifts instead of scaling: a scaled card lands on fractional pixels and
-     the thin blue ring rounds to a different width on each side. */
-  translate: 0 -4px;
-
-  /* No outline in this shadow: it drew a grey line just outside the blue
-     ring, doubling the edge while the corners squared off. */
-  box-shadow: var(--shadow-lift);
+  /* No scale, it blurs the text. */
+  translate: 0 -6px;
+  box-shadow:
+    0 0 0 1px var(--hover-line),
+    0 22px 44px -18px rgb(37 99 235 / 55%);
 }
 
-.card:hover::after {
-  background-size: 88% 88%;
-  opacity: 1;
-  transition: opacity 320ms var(--ease-out);
+.card:hover::before,
+.card:has(:focus-visible)::before {
+  background-position: 0 0;
 }
 
 /* Icon, name and tagline are centred; the price row and button keep their
@@ -142,8 +68,20 @@
   margin-inline: auto;
   margin-bottom: var(--space-1);
   border-radius: var(--radius-md);
-  background-color: var(--color-accent-soft);
+  background: linear-gradient(118deg, #2563eb 0 16%, #3b82f6 49.4%, transparent 50%) 100% 0 / 260% 100%
+    no-repeat var(--color-accent-soft);
   color: var(--color-accent-text);
+  transition:
+    background-position 420ms var(--ease-wipe),
+    color 200ms var(--ease-out),
+    transform 420ms var(--ease-out);
+}
+
+.card:hover .icon,
+.card:has(:focus-visible) .icon {
+  background-position: 0 0;
+  color: #fff;
+  transform: translateY(-2px) scale(1.1) rotate(-6deg);
 }
 
 .name {
@@ -165,6 +103,11 @@
   margin-top: auto;
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
+  transition: border-color var(--duration-base) var(--ease-out);
+}
+
+.card:hover .meta {
+  border-color: color-mix(in srgb, var(--hover-line) 45%, transparent);
 }
 
 .price {
@@ -186,11 +129,6 @@
   font-size: var(--text-sm);
 }
 
-/*
- * Phones: a third of the screen per card, so only what decides the click
- * stays — icon, name and starting price. The tagline and package count
- * return from the dialog.
- */
 /*
  * Between phone and desktop the card sat at its full size while the column
  * it lives in is far narrower, so it grew tall and loose. This trims the
@@ -230,6 +168,11 @@
   }
 }
 
+/*
+ * Phones: a third of the screen per card, so only what decides the click
+ * stays — icon, name and starting price. The tagline and package count
+ * return from the dialog.
+ */
 @media (width < 44rem) {
   .card {
     gap: var(--space-1);
@@ -241,7 +184,6 @@
 
   /* No hover on touch screens; the lift would stick after a tap. */
   .card:hover {
-    border-radius: var(--radius-md);
     translate: none;
   }
 
@@ -289,6 +231,5 @@
 }
 
 :global(html[data-theme="dark"]) .card {
-  --retreat-core: #fff;
-  --retreat-edge: #e0ecff;
+  --hover-line: #5b93ff;
 }

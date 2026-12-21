@@ -3,16 +3,15 @@
 import { useEffect, useRef } from "react";
 import styles from "./EarthBackdrop.module.css";
 
-const SCROLL_STEP_PX = 8;
+const MAX_SCREENS = 6;
+/** Drift per screen scrolled. */
+const RISE = 0.05;
+const TURN = 0.05;
+const FOLLOW_RATE = 8;
 
 /**
- * Fixed Earth backdrop (NASA imagery) that drifts and turns on its axis as
- * the page scrolls.
- *
- * The parallax is written to a CSS custom property from a rAF-throttled
- * scroll listener rather than a scroll-driven animation, so it behaves the
- * same in every browser. It is skipped entirely when the visitor asked for
- * reduced motion.
+ * Fixed Earth map behind the page, it drifts with the scroll. The dark theme
+ * adds the stars. Only moved with transform, so it never repaints.
  */
 export function EarthBackdrop() {
   const layerRef = useRef<HTMLDivElement>(null);
@@ -23,47 +22,44 @@ export function EarthBackdrop() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let frame = 0;
-    let lastStep = -1;
+    let last = 0;
+    let current = 0;
 
-    const update = () => {
-      frame = 0;
-      const step = Math.round(window.scrollY / SCROLL_STEP_PX);
-      if (step === lastStep) return;
-      lastStep = step;
-      const quantizedScrollY = step * SCROLL_STEP_PX;
-      const progress = quantizedScrollY / Math.max(window.innerHeight, 1);
-      layer.style.setProperty("--parallax", `${Math.min(progress, 6).toFixed(3)}`);
+    const step = (now: number) => {
+      const target = Math.min(window.scrollY / Math.max(window.innerHeight, 1), MAX_SCREENS);
+      const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60;
+      const next = target + (current - target) * Math.exp(-FOLLOW_RATE * dt);
+      const arrived = Math.abs(next - target) < 0.0005;
+
+      current = arrived ? target : next;
+      last = arrived ? 0 : now;
+      const x = -current * TURN * window.innerWidth;
+      const y = -current * RISE * window.innerHeight;
+      layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      frame = arrived ? 0 : window.requestAnimationFrame(step);
     };
 
-    const onScroll = () => {
-      if (frame === 0) frame = window.requestAnimationFrame(update);
+    const follow = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(step);
     };
 
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    const onResize = () => {
-      lastStep = -1;
-      onScroll();
-    };
-    window.addEventListener("resize", onResize, { passive: true });
+    follow();
+    window.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("resize", follow, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", follow);
+      window.removeEventListener("resize", follow);
       if (frame !== 0) window.cancelAnimationFrame(frame);
     };
   }, []);
 
   return (
     <div className={styles.backdrop} aria-hidden="true">
-      <div className={styles.layer} ref={layerRef}>
-        <div className={styles.earthLight} />
-      </div>
+      <div className={styles.layer} ref={layerRef} />
       <div className={styles.veil} />
-      {/* The load bloom: a white core opens at the centre, then a blue ring
-          carries the light out to the edges and fades away. */}
-      <div className={styles.bloomCore} />
-      <div className={styles.bloomRing} />
+      <div className={styles.stars} />
+      <div className={styles.twinkle} />
     </div>
   );
 }

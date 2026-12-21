@@ -1,8 +1,9 @@
 /*
- * Three stacked layers, all behind the page content:
- *   .layer  the Earth photograph, drifting with --parallax
- *   .veil   a wash of the page background so text stays readable
- *   .bloom  the one-off light that opens from the centre on load
+ * Stacked layers, all behind the page content:
+ *   .layer    the Earth photograph, drifting with the scroll
+ *   .veil     a wash of the page background so text stays readable
+ *   .stars    dark theme only
+ *   .twinkle  same, the ones that blink
  */
 .backdrop {
   position: fixed;
@@ -12,35 +13,14 @@
   pointer-events: none;
 }
 
-@property --parallax {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
+/* Larger than the screen, by what it drifts. */
 .layer {
-  --parallax: 0;
-
   position: absolute;
-  inset: -12% -5% -18%;
-  translate: 0 calc(var(--parallax) * -6vh);
-  scale: calc(1 + var(--parallax) * 0.012);
-  will-change: translate;
-}
-
-/* The map is equirectangular, so it wraps seamlessly left to right: sliding
-   it sideways with the scroll turns the Earth on its axis. */
-.earthLight {
-  position: absolute;
-  inset: 0;
-  background-image: url("/earth-light.webp");
-  background-position: calc(50% + var(--parallax) * 18vw) 42%;
-  background-repeat: repeat-x;
-  background-size: cover;
-  filter: saturate(115%);
+  inset: 0 -30vw -30vh 0;
+  background: url("/earth-light.webp") 50% 42% / cover repeat-x;
   opacity: 0.55;
+  will-change: transform;
 }
-
 
 /* Keeps the centre calm enough to read and fades the photo into the page. */
 .veil {
@@ -52,82 +32,58 @@
   opacity: 0.94;
 }
 
-.bloomCore,
-.bloomRing {
+.stars,
+.twinkle {
   position: absolute;
-  inset: -25%;
-  opacity: 0;
+  inset: 0;
+  display: none;
 }
 
-/* The white flash: bright, small, and gone within the first second. */
-.bloomCore {
-  background: radial-gradient(
-    circle at 50% 40%,
-    rgb(255 255 255 / 95%) 0%,
-    rgb(255 255 255 / 55%) 22%,
-    transparent 55%
-  );
-  animation: bloom-core 1.5s var(--ease-out) both;
+.stars {
+  background-image:
+    radial-gradient(1px 1px at 47px 91px, #fff 50%, transparent),
+    radial-gradient(1px 1px at 211px 37px, rgb(191 219 254 / 90%) 50%, transparent),
+    radial-gradient(1.4px 1.4px at 389px 163px, #fff 50%, transparent),
+    radial-gradient(1px 1px at 503px 317px, rgb(255 255 255 / 70%) 50%, transparent),
+    radial-gradient(1px 1px at 127px 283px, rgb(255 255 255 / 80%) 50%, transparent),
+    radial-gradient(1.4px 1.4px at 307px 433px, rgb(254 243 199 / 90%) 50%, transparent),
+    radial-gradient(1px 1px at 571px 71px, rgb(255 255 255 / 60%) 50%, transparent),
+    radial-gradient(1px 1px at 23px 467px, rgb(191 219 254 / 80%) 50%, transparent);
+  background-size: 613px 509px;
+  opacity: 0.55;
 }
 
-/* The blue wave that carries it outwards, slow enough to barely register. */
-.bloomRing {
-  background: radial-gradient(
-    circle at 50% 40%,
-    transparent 0%,
-    var(--color-accent) 38%,
-    #67e8f9 52%,
-    transparent 72%
-  );
-  animation: bloom-ring 5.5s cubic-bezier(0.19, 1, 0.22, 1) 0.25s both;
+.twinkle {
+  background-image:
+    radial-gradient(2px 2px at 83px 149px, #fff 40%, transparent),
+    radial-gradient(7px 7px at 83px 149px, rgb(147 197 253 / 45%), transparent),
+    radial-gradient(1.6px 1.6px at 397px 61px, #fff 40%, transparent),
+    radial-gradient(2px 2px at 521px 383px, #fff 40%, transparent),
+    radial-gradient(8px 8px at 521px 383px, rgb(191 219 254 / 40%), transparent),
+    radial-gradient(1.6px 1.6px at 251px 541px, rgb(254 243 199) 40%, transparent);
+  background-size: 727px 631px;
+  animation: twinkle 5.5s ease-in-out infinite alternate;
 }
 
-/* Screen blending makes light add to light, which reads on a dark page but
-   washes out on a white one, so the light theme paints normally instead. */
-:global(html[data-theme="dark"]) .bloomCore {
-  mix-blend-mode: screen;
-  opacity: 0;
+:global(html[data-theme="dark"]) .stars,
+:global(html[data-theme="dark"]) .twinkle {
+  display: block;
 }
 
-:global(html[data-theme="dark"]) .bloomRing {
-  mix-blend-mode: screen;
-  filter: saturate(80%);
-  opacity: 0;
-}
-
-@keyframes bloom-core {
+@keyframes twinkle {
   0% {
-    opacity: 0;
-    scale: 0.05;
+    opacity: 0.25;
   }
 
-  12% {
+  45% {
+    opacity: 0.9;
+  }
+
+  70% {
+    opacity: 0.45;
+  }
+
+  100% {
     opacity: 1;
-    scale: 0.35;
-  }
-
-  100% {
-    opacity: 0;
-    scale: 1.4;
-  }
-}
-
-@keyframes bloom-ring {
-  0% {
-    opacity: 0;
-    scale: 0.1;
-  }
-
-  14% {
-    opacity: 0.55;
-  }
-
-  55% {
-    opacity: 0.28;
-  }
-
-  100% {
-    opacity: 0;
-    scale: 3.2;
   }
 }

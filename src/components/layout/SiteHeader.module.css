@@ -1,9 +1,13 @@
 .header {
-  /* How far each property has travelled, driven by the scroll position. */
-  --bar-p: var(--bar-progress, 0);
+  /* 0 to 1 with the scroll, set by ScrollHeader. Use it only in transform and
+     opacity: anything else repaints the bar on every frame and phones lag.
+     Colours change with data-scrolled. */
+  --bar-p: 0;
+  --bar-inset: 0%;
+  --bar-fill: clamp(0, calc(var(--bar-p) * 2.4), 1);
   --blue-deep: #06153a;
   --blue: #0f3bb5;
-  --brand-mark: 2rem;
+  --brand-mark: 1.875rem;
   --brand-slot: calc(var(--brand-mark) + var(--space-2));
 
   /* The bar's blues, a few tones lighter on the light theme. */
@@ -17,6 +21,7 @@
   height: var(--header-space);
   overflow-anchor: none;
   overflow: hidden;
+  contain: layout paint style;
 }
 
 @property --bar-p {
@@ -30,32 +35,26 @@
 .header::before,
 .header::after {
   position: absolute;
-  inset: 0 calc(5% * var(--bar-p));
+  inset: 0;
   content: "";
-  transition:
-    inset 120ms linear,
-    opacity 120ms linear,
-    border-radius 120ms linear;
+  will-change: opacity;
 }
 
 .header::before {
-  background-color: var(--color-bg-translucent);
-  backdrop-filter: blur(12px);
-  opacity: calc(1 - var(--bar-p));
-
-  /* The fade covers the bottom half, eased so the edge never shows. */
-  mask-image: linear-gradient(
+  /* Eased, so the edge never shows. */
+  background-image: linear-gradient(
     to bottom,
-    #000 50%,
-    rgb(0 0 0 / 70%) 65%,
-    rgb(0 0 0 / 30%) 82%,
+    var(--color-bg-translucent) 50%,
+    color-mix(in srgb, var(--color-bg-translucent) 70%, transparent) 65%,
+    color-mix(in srgb, var(--color-bg-translucent) 30%, transparent) 82%,
     transparent 100%
   );
+  opacity: calc(1 - var(--bar-fill));
 }
 
-/* Scrolled: a deep blue band with a white sheen drifting across it — the
-   hero's light, kept. It fades in over the transparent bar. */
+/* Scrolled: the blue bar, faded in over the pale one. */
 .header::after {
+  inset-inline: var(--bar-inset);
   background-image: linear-gradient(
     90deg,
     var(--bar-end) 0%,
@@ -65,15 +64,10 @@
     var(--bar-mid) 90%,
     var(--bar-end) 100%
   );
-  border-end-end-radius: calc(var(--bar-p) * 28px);
-  border-end-start-radius: calc(var(--bar-p) * 28px);
-  box-shadow: 0 10px 30px -18px rgb(6 21 58 / 70%);
-  opacity: var(--bar-p);
+  border-end-end-radius: 28px;
+  border-end-start-radius: 28px;
+  opacity: var(--bar-fill);
 }
-
-
-
-
 
 /*
  * Two beams that live on the bottom edge only. They start at the far ends of
@@ -82,50 +76,40 @@
  */
 .beam {
   position: absolute;
-  inset: auto calc(5% * var(--bar-p)) 0;
+  inset: auto var(--bar-inset) 0;
   z-index: 1;
   height: 2.5px;
-
-  /* Each beam is brightest near its outer end, so at rest the light sits in
-     the corners rather than a fifth of the way in. */
-  background-image:
-    linear-gradient(
-      90deg,
-      transparent 0%,
-      rgb(255 255 255 / 55%) 3%,
-      #fff 8%,
-      rgb(255 255 255 / 70%) 25%,
-      rgb(255 255 255 / 35%) 50%,
-      rgb(255 255 255 / 12%) 75%,
-      transparent 100%
-    ),
-    linear-gradient(
-      90deg,
-      transparent 0%,
-      rgb(255 255 255 / 12%) 25%,
-      rgb(255 255 255 / 35%) 50%,
-      rgb(255 255 255 / 70%) 75%,
-      #fff 92%,
-      rgb(255 255 255 / 55%) 97%,
-      transparent 100%
-    );
-  background-repeat: no-repeat;
-  background-position:
-    calc(50% * var(--bar-p)) 0,
-    calc(100% - 50% * var(--bar-p)) 0;
-  background-size:
-    52% 100%,
-    52% 100%;
-
-  /* Invisible at rest, so the light theme's bar stays clean; the beams only
-     appear as the page scrolls and they travel inwards. */
   opacity: var(--bar-p);
   pointer-events: none;
-  filter: drop-shadow(0 0 6px rgb(191 219 254 / 70%));
-  transition:
-    inset 120ms linear,
-    background-position 120ms linear,
-    opacity 120ms linear;
+  will-change: opacity;
+}
+
+/* Brightest near the outer end. 46% of its own width leaves it centred. */
+.beam::before,
+.beam::after {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 52%;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 55%) 3%,
+    #fff 8%,
+    rgb(255 255 255 / 70%) 25%,
+    rgb(255 255 255 / 35%) 50%,
+    rgb(255 255 255 / 12%) 75%,
+    transparent 100%
+  );
+  content: "";
+  transform: translate3d(calc(var(--bar-p) * 46%), 0, 0);
+  will-change: transform;
+}
+
+.beam::after {
+  right: 0;
+  left: auto;
+  transform: translate3d(calc(var(--bar-p) * -46%), 0, 0) scaleX(-1);
 }
 
 .inner {
@@ -134,69 +118,83 @@
   display: flex;
   align-items: center;
   gap: var(--space-6);
-  height: calc(
-    var(--header-space) - (var(--header-space) - var(--header-height-scrolled)) * var(--bar-p)
-  );
-  transition: height 120ms linear;
-}
-
-/* The row pulls in by the same amount the bar does, so nothing sits outside it. */
-.header .inner {
-  padding-inline: calc(var(--container-gutter) + 5% * var(--bar-p));
-  transition: padding-inline 120ms linear;
+  height: var(--header-space);
 }
 
 .brand {
   position: relative;
-  padding-left: calc(var(--brand-slot) * (1 - var(--bar-p)));
-  padding-right: calc(var(--brand-slot) * var(--bar-p));
+  padding-left: var(--brand-slot);
   display: inline-flex;
-  color: color-mix(in srgb, #fff calc(var(--bar-p) * 100%), var(--color-text));
-  scale: calc(1 - 0.08 * var(--bar-p));
+  color: var(--color-text);
   align-items: center;
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: var(--weight-bold);
   letter-spacing: -0.02em;
-  transition:
-    padding 120ms linear,
-    color 120ms linear,
-    scale 120ms linear;
+}
+
+/* The logo hops over the name to the other side. --hop is 1 at both ends and
+   0 halfway. */
+.logoTrack {
+  --hop: calc((2 * var(--bar-p) - 1) * (2 * var(--bar-p) - 1));
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  transform: translate3d(
+    calc((100% - var(--brand-mark)) * var(--bar-p)),
+    calc(-1.2rem * (1 - var(--hop) * var(--hop))),
+    0
+  );
+  will-change: transform;
 }
 
 .logoMark {
-  position: absolute;
-  top: 50%;
-  left: calc((100% - var(--brand-mark)) * var(--bar-p));
   display: grid;
   place-items: center;
-  width: 1.875rem;
-  height: 1.875rem;
-  translate: 0 -50%;
-  rotate: calc(var(--bar-p) * 540deg);
-  scale: calc(0.5 + 0.5 * abs(2 * var(--bar-p) - 1));
+  width: var(--brand-mark);
+  height: var(--brand-mark);
+  transform: rotate(calc(var(--bar-p) * 540deg)) scale(calc(0.45 + 0.55 * var(--hop) * var(--hop)));
   border-radius: var(--radius-sm);
-  background-color: color-mix(in srgb, #fff calc(var(--bar-p) * 100%), var(--color-accent));
-  color: color-mix(in srgb, var(--blue) calc(var(--bar-p) * 100%), var(--color-accent-contrast));
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   transition:
-    rotate 120ms linear,
-    scale 120ms linear;
+    background-color var(--duration-base) linear,
+    color var(--duration-base) linear;
+  will-change: transform;
 }
 
 .brandName {
   white-space: nowrap;
+  transform: translate3d(calc(var(--brand-slot) * var(--bar-p) * -1), 0, 0);
+  transition: color var(--duration-base) linear;
+  will-change: transform;
 }
 
 .brandAccent {
-  color: color-mix(in srgb, #bcd4ff calc(var(--bar-p) * 100%), var(--color-accent-text));
+  color: var(--color-accent-text);
+  transition: color var(--duration-base) linear;
+}
+
+.header[data-scrolled="true"] .brandName {
+  color: #fff;
+}
+
+.header[data-scrolled="true"] .brandAccent {
+  color: #bcd4ff;
+}
+
+.header[data-scrolled="true"] .logoMark {
+  background-color: #fff;
+  color: var(--blue);
 }
 
 .byline {
   display: inline-flex;
-  scale: calc(1 - 0.08 * var(--bar-p));
-  transition: scale 120ms linear;
 }
 
 .nav {
@@ -226,7 +224,7 @@
   position: relative;
   overflow: hidden;
   padding: var(--space-2) var(--space-3);
-  color: color-mix(in srgb, #fff calc(var(--bar-p) * 100%), var(--color-text-muted));
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   white-space: nowrap;
@@ -249,8 +247,12 @@
   transition: --nav-wipe 240ms var(--ease-wipe);
 }
 
-.navLink:hover,
-.navLink:focus-visible {
+.header[data-scrolled="true"] .navLink {
+  color: #fff;
+}
+
+.header .navLink:hover,
+.header .navLink:focus-visible {
   color: #0d1220;
 }
 
@@ -277,7 +279,11 @@
   display: none;
   width: 1px;
   height: 1.5rem;
-  background-color: color-mix(in srgb, rgb(255 255 255 / 28%) calc(var(--bar-p) * 100%), var(--color-border-strong));
+  background-color: var(--color-border-strong);
+}
+
+.header[data-scrolled="true"] .divider {
+  background-color: rgb(255 255 255 / 28%);
 }
 
 
@@ -303,10 +309,9 @@
   .actions {
     position: absolute;
     top: 50%;
-    right: calc(var(--container-gutter) + 5% * var(--bar-p));
+    right: var(--container-gutter);
     margin-left: 0;
-    translate: 0 -50%;
-    transition: right 120ms linear;
+    transform: translate3d(calc(var(--bar-p) * -2.5vw), -50%, 0);
   }
 }
 
@@ -322,17 +327,16 @@
     font-size: var(--text-base);
   }
 
-  .logoMark {
-    width: 1.625rem;
-    height: 1.625rem;
+  .header {
+    --brand-mark: 1.625rem;
   }
 
   .actions {
     position: absolute;
     top: 50%;
-    right: calc(var(--container-gutter) + 5% * var(--bar-p));
+    right: var(--container-gutter);
     margin-left: 0;
-    translate: 0 -50%;
+    transform: translate3d(calc(var(--bar-p) * -2.5vw), -50%, 0);
   }
 
   /* A slightly smaller theme button, to match the slimmer bar. */
@@ -369,17 +373,9 @@
 }
 
 @media (width < 25rem) {
-  .header::before,
-  .header::after {
-    inset-inline: 0;
-  }
-
-  .header .inner {
-    padding-inline: var(--container-gutter);
-  }
-
   .actions {
-    right: calc(var(--container-gutter) + 2% * var(--bar-p));
+    right: var(--container-gutter);
+    transform: translate3d(0, -50%, 0);
   }
 
   .actions .themeToggle {
@@ -390,9 +386,8 @@
     min-height: 1.8rem;
   }
 
-  .logoMark {
-    width: 1.4625rem;
-    height: 1.4625rem;
+  .header {
+    --brand-mark: 1.4625rem;
   }
 }
 
@@ -425,21 +420,13 @@
     grid-column: 5;
     justify-self: end;
     margin-left: 0;
+    transform: translate3d(calc(var(--bar-p) * -2.5vw), 0, 0);
   }
 }
 
 @media (width >= 25rem) {
-  .header::before,
-  .header::after {
-    inset-inline: calc(2.5% * var(--bar-p));
-  }
-
-  .header .inner {
-    padding-inline: calc(var(--container-gutter) + 2.5% * var(--bar-p));
-  }
-
-  .actions {
-    right: calc(var(--container-gutter) + 2.5% * var(--bar-p));
+  .header {
+    --bar-inset: 2.5%;
   }
 }
 
@@ -448,4 +435,3 @@
   --bar-mid: #143172;
   --bar-core: #0d2151;
 }
-

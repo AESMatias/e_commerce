@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { GitHubLink } from "@/components/layout/GitHubLink";
 import { HashLink } from "@/components/layout/HashLink";
+import { ScrollHeader } from "@/components/layout/ScrollHeader";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { siteConfig } from "@/config/site";
 import { getDictionary } from "@/i18n/server";
@@ -11,14 +12,14 @@ export async function SiteHeader() {
   const { t } = await getDictionary();
 
   return (
-    <header className={styles.header}>
+    <ScrollHeader className={styles.header}>
       {/* Two beams of light that leave the middle of the bar as the page
           scrolls and reach the far corners when the change completes. */}
       <span className={styles.beam} aria-hidden="true" />
       <Container className={styles.inner}>
         <Link href="/" className={styles.brand}>
-          <span className={styles.logoMark} aria-hidden="true">
-            {"</>"}
+          <span className={styles.logoTrack} aria-hidden="true">
+            <span className={styles.logoMark}>{"</>"}</span>
           </span>
           <span className={styles.brandName}>
             Whole<span className={styles.brandAccent}>heartedly</span>
@@ -46,6 +47,6 @@ export async function SiteHeader() {
           <ThemeToggle className={styles.themeToggle} />
         </div>
       </Container>
-    </header>
+    </ScrollHeader>
   );
 }

@@ -46,11 +46,22 @@ export function FloatingObject({ name, className }: FloatingObjectProps) {
       if (frame === 0) frame = window.requestAnimationFrame(update);
     };
 
+    // The browser keeps animating an SVG even when it is off screen
+    const art = element.querySelector("svg");
+    const visibility = new IntersectionObserver(([entry]) => {
+      const visible = entry?.isIntersecting ?? true;
+      element.toggleAttribute("data-paused", !visible);
+      if (visible) art?.unpauseAnimations();
+      else art?.pauseAnimations();
+    });
+    visibility.observe(element);
+
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
+      visibility.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame !== 0) window.cancelAnimationFrame(frame);

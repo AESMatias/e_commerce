@@ -9,8 +9,6 @@
  * it, which reads as one band travelling along the line.
  */
 .title {
-  --sweep-cycle: 6.5s;
-  --sweep-start: 1.2s;
   --word-step: 0.09s;
 
   width: min(100%, 22ch);
@@ -98,10 +96,14 @@
     background-repeat: no-repeat;
     background-size: 900% 100%;
     background-clip: text;
+    background-position: 100% 0;
     -webkit-text-fill-color: transparent;
+  }
+
+  .title[data-sweep] .word {
     animation:
       word-in 0.7s var(--ease-out) calc(0.06s + var(--i) * 0.08s) both,
-      sweep var(--sweep-cycle) linear calc(var(--sweep-start) + var(--i) * var(--word-step)) infinite;
+      sweep 1.17s linear calc(var(--i) * var(--word-step));
   }
 
   .goldAccent {
@@ -131,18 +133,14 @@
   }
 }
 
-/* The band crosses the word in the first fifth of the cycle and waits out
-   the rest off to one side, so the loop is invisible. */
+/* Both ends are plain text, so it starts and stops unnoticed. data-sweep is
+   set by HeroTitle. */
 @keyframes sweep {
-  0% {
+  from {
     background-position: 100% 0;
   }
 
-  18% {
-    background-position: 0% 0;
-  }
-
-  100% {
+  to {
     background-position: 0% 0;
   }
 }

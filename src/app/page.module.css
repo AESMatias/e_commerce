@@ -5,20 +5,6 @@
 .hero {
   position: relative;
   margin-top: calc(var(--header-space) * -1);
-
-  /* Opaque, so the drifting Earth behind the page does not show here: the
-     stage's faded top melts into plain page colour instead. */
-  background-color: var(--color-bg);
-}
-
-/* Light theme: the page colour behind the fade takes a faint tint of the
-   sky just below the header, so white does not break sharply into night. */
-:global(html[data-theme="light"]) .hero {
-  background-image: linear-gradient(
-    to bottom,
-    var(--color-bg) 0,
-    color-mix(in srgb, var(--color-bg) 86%, #0c1f4d) 22%
-  );
 }
 
 .heroInner > * {
@@ -207,13 +193,15 @@
 
 /* Sections */
 
-/* Positioned so each section's floating object can anchor to its corner. */
-.section {
+.section,
+.sectionAlt {
+  --section-space: clamp(2.5rem, 4.5vw, 3.75rem);
+
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  min-height: 100svh;
-  padding-block: var(--space-10) var(--space-16);
+}
+
+.section {
+  padding-block: var(--section-space);
 }
 
 /*
@@ -229,11 +217,7 @@
 .sectionAlt {
   --slant: clamp(2rem, 4.4vw, 4.25rem);
 
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  min-height: 100svh;
-  padding-block: calc(var(--space-10) + var(--slant) * 2) var(--space-16);
+  padding-block: calc(var(--section-space) + var(--slant));
 }
 
 .sectionAlt::before,
@@ -255,11 +239,10 @@
   );
 }
 
-/* Front plate: the translucent fill the section used to carry, so the Earth
-   still shows through and blurs behind it as it drifts past. */
+/* Front plate: a translucent fill, so the Earth still shows through. No
+   backdrop blur, it was slow on phones. */
 .sectionAlt::after {
   background-color: color-mix(in srgb, var(--color-surface) 72%, transparent);
-  backdrop-filter: blur(6px);
   clip-path: polygon(
     0 calc(var(--slant) * 2),
     100% var(--slant),
@@ -327,11 +310,6 @@
   }
 }
 
-/* Lower than the other sections, without being fully centred. */
-.advisorSection {
-  padding-top: calc(clamp(var(--space-10), 14svh, 9rem) + var(--slant));
-}
-
 .advisorLayout .artHeader {
   margin-bottom: 0;
 }
@@ -371,13 +349,8 @@
   min-width: 0;
 }
 
-/* Phones: three compact cards per row instead of one long column, and the
-   now much shorter services block sits in the middle of its screen. */
+/* Phones: three compact cards per row instead of one long column. */
 @media (width < 44rem) {
-  .section {
-    align-items: safe center;
-  }
-
   .grid {
     --cols: 3;
     --gap: var(--space-2);
@@ -401,19 +374,6 @@
 }
 
 /* Steps */
-
-/* Three short steps do not need a screen of their own, but they do need room
-   to read: this block takes the height it needs and no more, with the
-   slanted edges kept clear of the text. */
-.stepsSection {
-  min-height: 0;
-
-  /* A touch taller than the content strictly needs: 3rem of padding a side
-     became 5rem, which lifts the whole block by roughly 15%. */
-  padding-block:
-    calc(var(--space-16) + var(--space-4) + var(--slant))
-    calc(var(--space-16) + var(--space-4) + var(--slant));
-}
 
 /*
  * One column, then three. Auto-fit used to land on two columns between
@@ -455,14 +415,6 @@
 
 /* Latest projects */
 
-/* The closing section: no slab, so the cards sit straight on the page and
-   the Earth keeps drifting behind them, and no slanted edge either, because
-   it ends onto the footer's rounded top. */
-.projectsSection {
-  min-height: 0;
-  padding-block: var(--space-12) var(--space-16);
-}
-
 /* Same reasoning as the steps: projects have no good two-column shape, so
    below the desktop width they stack one under the other. On desktop they go
    three per row, and an incomplete last row is centred. */
@@ -487,8 +439,3 @@
 .projectItem > * {
   flex: 1;
 }
-
-
-
-
-

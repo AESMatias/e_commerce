@@ -4,7 +4,6 @@ import "@/styles/globals.css";
 import type { Metadata } from "next";
 import { Instrument_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { ScrollState } from "@/components/layout/ScrollState";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { themeInitScript } from "@/components/layout/ThemeToggle";
 import { siteConfig } from "@/config/site";
@@ -46,7 +45,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body>
         <I18nProvider locale={locale} t={t}>
-          <ScrollState />
           <SiteHeader />
           <main>{children}</main>
           <SiteFooter />
