@@ -43,7 +43,11 @@ describe("Stripe webhook endpoint", () => {
   const originalSecret = process.env.STRIPE_SECRET_KEY;
   const originalWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
+  // Stripe is disabled by default
+  beforeEach(() => vi.stubEnv("PAYMENT_PROVIDER", "stripe"));
+
   afterEach(() => {
+    vi.unstubAllEnvs();
     process.env.STRIPE_SECRET_KEY = originalSecret;
     process.env.STRIPE_WEBHOOK_SECRET = originalWebhookSecret;
   });
@@ -60,6 +64,16 @@ describe("Stripe webhook endpoint", () => {
     const response = await handleStripeWebhook(request);
     expect(response.status).toBe(503);
     expect(await response.text()).toBe("Stripe is not configured.");
+  });
+
+  it("returns 503 while PayPal is the provider", async () => {
+    vi.stubEnv("PAYMENT_PROVIDER", "");
+    process.env.STRIPE_SECRET_KEY = "sk_test_123456";
+    process.env.STRIPE_WEBHOOK_SECRET = "whsec_123456";
+    const response = await handleStripeWebhook(
+      new Request("http://localhost:3000/api/stripe/webhook", { method: "POST", body: "{}" }),
+    );
+    expect(response.status).toBe(503);
   });
 
   it("returns 400 when stripe-signature header is missing", async () => {

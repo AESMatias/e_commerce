@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { PayPalLabel } from "@/components/booking/PayPalLabel";
 import { PaymentStatusRefresher } from "@/components/booking/PaymentStatusRefresher";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
+import { siteConfig } from "@/config/site";
 import { packageTranslation, serviceTranslation } from "@/i18n/catalog";
 import { interpolate } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
 import { verifyAndConfirmBooking } from "@/lib/booking/confirm";
+import { isEmailConfigured } from "@/lib/email/send";
 import { formatPrice, formatSlotRange, formatSlotTime } from "@/lib/format";
+import { isTestPayment } from "@/lib/payments/checkout";
 import { getBusinessTimezone } from "@/lib/scheduling";
 import { createAdminClient } from "@/lib/supabase/admin";
 import styles from "./page.module.css";
@@ -35,11 +39,9 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
   const { locale, t } = await getDictionary();
   const supabase = createAdminClient();
 
-  // Stripe sends the visitor back here right after paying, usually before its
-  // webhook arrives, so ask Stripe directly instead of making them wait.
-  if (paid === "1") {
-    await verifyAndConfirmBooking(bookingId);
-  }
+  // The visitor comes back here right after approving the payment. With PayPal
+  // this is the moment the deposit is charged.
+  const outcome = paid === "1" ? await verifyAndConfirmBooking(bookingId, locale) : null;
 
   const { data: booking } = await supabase
     .from("bookings")
@@ -54,7 +56,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
     supabase.from("service_packages").select("slug, name, service_id").eq("id", booking.package_id).maybeSingle(),
     supabase
       .from("payments")
-      .select("status, stripe_checkout_url")
+      .select("status, stripe_checkout_session_id, stripe_checkout_url")
       .eq("booking_id", booking.id)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -73,10 +75,17 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
   const timezone = await getBusinessTimezone();
   const isScheduled = Boolean(booking.starts_at && booking.ends_at);
   const isConfirmed = booking.status === "confirmed";
-  const isReleased = !isConfirmed && (isHoldExpired(booking.status, booking.expires_at) || booking.status === "cancelled");
-  // Stripe redirects back before its webhook usually lands, so a just-paid
-  // booking may still look pending for a second or two.
-  const isAwaitingWebhook = !isConfirmed && !isReleased && paid === "1";
+  const isAwaiting = !isConfirmed && outcome === "processing";
+  // Paid, but the time went to somebody else or the booking was cancelled
+  const isProblem = !isConfirmed && payment?.status === "paid";
+  const isReleased =
+    !isConfirmed &&
+    !isAwaiting &&
+    !isProblem &&
+    (isHoldExpired(booking.status, booking.expires_at) || booking.status === "cancelled");
+  const isStripePayment = payment?.stripe_checkout_session_id.startsWith("cs_") ?? false;
+  const isTest = isStripePayment || isTestPayment();
+  const contact = <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>;
 
   const copy = t.booking;
 
@@ -84,23 +93,27 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
     ? isScheduled
       ? copy.headingConfirmedScheduled
       : copy.headingConfirmedUnscheduled
-    : isReleased
-      ? isScheduled
-        ? copy.headingReleasedScheduled
-        : copy.headingReleasedUnscheduled
-      : isAwaitingWebhook
-        ? copy.headingAwaiting
-        : isScheduled
-          ? copy.headingHeldScheduled
-          : copy.headingHeldUnscheduled;
+    : isProblem
+      ? copy.headingProblem
+      : isReleased
+        ? isScheduled
+          ? copy.headingReleasedScheduled
+          : copy.headingReleasedUnscheduled
+        : isAwaiting
+          ? copy.headingAwaiting
+          : isScheduled
+            ? copy.headingHeldScheduled
+            : copy.headingHeldUnscheduled;
 
   const eyebrow = isConfirmed
     ? copy.eyebrowConfirmed
-    : isReleased
-      ? copy.eyebrowReleased
-      : isAwaitingWebhook
-        ? copy.eyebrowAwaiting
-        : copy.eyebrowPending;
+    : isProblem
+      ? copy.eyebrowProblem
+      : isReleased
+        ? copy.eyebrowReleased
+        : isAwaiting
+          ? copy.eyebrowAwaiting
+          : copy.eyebrowPending;
 
   return (
     <Container className={styles.page}>
@@ -124,7 +137,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
             </dd>
           </div>
           <div className={styles.fact}>
-            <dt className={styles.label}>{isConfirmed ? copy.depositPaid : copy.depositDue}</dt>
+            <dt className={styles.label}>{isConfirmed || isProblem ? copy.depositPaid : copy.depositDue}</dt>
             <dd className={styles.value}>{formatPrice(booking.deposit_cents, booking.currency, locale)}</dd>
           </div>
           <div className={styles.fact}>
@@ -137,12 +150,25 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
           <>
             <p className={styles.note}>
               {isScheduled ? copy.confirmedScheduledNote : copy.confirmedUnscheduledNote}
+              {isTest ? ` ${copy.testNote}` : ""}
             </p>
-            <p className={styles.note}>{copy.keepPage}</p>
+            <p className={styles.note}>
+              {copy.changeNote} {contact}.
+            </p>
+            <p className={styles.note}>
+              {copy.keepPage}
+              {isEmailConfigured() ? ` ${copy.emailSent}` : ""}
+            </p>
             <Button asChild className={styles.homeButton}>
               <Link href="/">{copy.backHome}</Link>
             </Button>
           </>
+        )}
+
+        {isProblem && (
+          <p className={styles.note}>
+            {copy.problemNote} {contact}.
+          </p>
         )}
 
         {isReleased && (
@@ -154,23 +180,26 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
           </>
         )}
 
-        {isAwaitingWebhook && (
+        {isAwaiting && (
           <>
             <p className={styles.note}>{copy.awaitingNote}</p>
             <PaymentStatusRefresher />
           </>
         )}
 
-        {!isConfirmed && !isReleased && !isAwaitingWebhook && (
+        {!isConfirmed && !isProblem && !isReleased && !isAwaiting && (
           <>
+            {outcome === "unpaid" && <p className={styles.note}>{copy.unpaidNote}</p>}
             <p className={styles.note}>
               {interpolate(isScheduled ? copy.heldScheduledUntil : copy.heldUnscheduledUntil, {
                 time: formatSlotTime(booking.expires_at, timezone, locale),
               })}
             </p>
             {payment?.stripe_checkout_url ? (
-              <Button asChild>
-                <a href={payment.stripe_checkout_url}>{copy.payDeposit}</a>
+              <Button asChild variant={isStripePayment ? "primary" : "paypal"}>
+                <a href={payment.stripe_checkout_url}>
+                  {isStripePayment ? copy.payDeposit : <PayPalLabel>{t.scheduler.payWith}</PayPalLabel>}
+                </a>
               </Button>
             ) : (
               <Button asChild>

@@ -1,18 +1,7 @@
 import "server-only";
-import type { Locale } from "@/i18n/config";
+import type { CreateCheckoutInput } from "@/lib/payments/checkout";
 import { getStripe } from "@/lib/stripe/client";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Tables } from "@/types/database";
-
-type CreateCheckoutInput = {
-  booking: Tables<"bookings">;
-  customerEmail: string;
-  productName: string;
-  productDescription: string;
-  /** Stripe's hosted page is shown in the same language as the site. */
-  locale: Locale;
-  origin: string;
-};
 
 /**
  * Creates the Stripe Checkout session for a booking deposit and records it in

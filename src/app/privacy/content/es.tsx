@@ -31,9 +31,9 @@ export const privacyEs = {
 
       <h3>Cuando pagas el anticipo</h3>
       <p>
-        Los pagos los procesa <strong>Stripe</strong>. Los datos de tu tarjeta se ingresan en la
-        página de pago de Stripe y nunca llegan a nuestros servidores. Solo recibimos el estado
-        del pago, el monto, la moneda y los números de referencia de Stripe.
+        Los pagos los procesa <strong>PayPal</strong>. Tu cuenta de PayPal y los datos de tu
+        tarjeta se ingresan en la página de PayPal y nunca llegan a nuestros servidores. Solo recibimos el estado
+        del pago, el monto, la moneda y los números de referencia de PayPal.
       </p>
 
       <h3>Cuando usas el asesor IA</h3>
@@ -73,7 +73,7 @@ export const privacyEs = {
           Una cookie de sesión para el panel de administración del dueño del sitio, que nunca se
           crea para los visitantes.
         </li>
-        <li>Las cookies que Stripe usa en su página de pago para prevenir fraudes.</li>
+        <li>Las cookies que PayPal usa en su página de pago para prevenir fraudes.</li>
       </ul>
       <p>Como son estrictamente necesarias, no pedimos consentimiento para las cookies.</p>
 
@@ -104,7 +104,7 @@ export const privacyEs = {
       </p>
       <ul>
         <li>
-          <strong>Stripe</strong>: procesamiento de pagos.
+          <strong>PayPal</strong>: procesamiento de pagos.
         </li>
         <li>
           <strong>Supabase</strong>: base de datos para reservas y recomendaciones.
@@ -157,7 +157,7 @@ export const privacyEs = {
       <h2>9. Seguridad</h2>
       <p>
         Los datos viajan por conexiones cifradas, el acceso a la base de datos está restringido al
-        servidor y los datos de las tarjetas los maneja solo Stripe. Ningún sistema es totalmente
+        servidor y los datos de las tarjetas los maneja solo PayPal. Ningún sistema es totalmente
         seguro, pero tomamos medidas razonables para proteger tus datos.
       </p>
 

@@ -4,7 +4,7 @@
 [![Alt text](https://img.youtube.com/vi/Y6AV1TaSasY/0.jpg)](https://www.youtube.com/watch?v=Y6AV1TaSasY)
 
 Productized development services website. An AI advisor recommends a service package,
-the client books a kickoff call and pays a deposit through Stripe (test mode).
+the client books a kickoff call and pays a deposit with PayPal.
 
 ## Stack
 
@@ -13,7 +13,7 @@ the client books a kickoff call and pays a deposit through Stripe (test mode).
 - CSS Modules for all styling.
 - Supabase (PostgreSQL) for the catalog, scheduling and bookings.
 - Advisor chat: Vercel AI SDK - Google Gemini.
-- Stripe for deposits (test mode).
+- PayPal for deposits (Stripe is included but disabled).
 
 ## Getting started
 
@@ -75,51 +75,41 @@ Requests over a limit get a 429 with `Retry-After` from the server and never cal
 Counters live in the server process memory, so each instance has its own. That is enough
 for a single instance. `I'm considering using Redis (Upstash) if the app scales out!`
 
-## Stripe - test mode only
+## Payments
 
-This site is an interactive portfolio demo: **checkout always runs in Stripe test mode and no money is ever charged.** `getStripe()` refuses an `sk_live_` key, the booking page shows a demo notice with the test card, and the confirmation page says the payment was a test. The kickoff call itself is a real appointment which can be reviewed in /admin.
+Deposits are paid with PayPal. The visitor approves the payment on PayPal's own page, so card
+details never reach this app.
 
-Money is never handled by this app: the visitor pays on Stripe's own checkout page, and
-Stripe tells us the result through a webhook.
+- **Order** (`src/lib/paypal/checkout.ts`): created with the deposit saved in the booking. Its
+  id is stored in `payments`, in the `stripe_*` columns that both providers share.
+- **Charge** (`src/lib/paypal/settle.ts`): when the visitor comes back with `?paid=1`, the page
+  captures the order, checks the amount and calls `confirm_booking_payment`. If the 35 minute
+  hold lapsed before that, nothing is captured and nobody is charged.
+- **Webhook** (`src/app/api/paypal/webhook/route.ts`, optional): does the same for visitors who
+  approve the payment and close the tab. Create it in the PayPal dashboard pointing at
+  `https://your-domain/api/paypal/webhook` with the events `CHECKOUT.ORDER.APPROVED` and
+  `PAYMENT.CAPTURE.COMPLETED`, and copy its id to `PAYPAL_WEBHOOK_ID`. Without it those visitors
+  are simply not charged.
+- **Edge case:** if the slot was lost after the charge, the booking is cancelled, the payment
+  stays recorded as paid and the owner gets an email to refund or reschedule.
 
-- **Checkout session** (`src/lib/stripe/checkout.ts`): charges the deposit and expires at the
-  exact moment our slot hold does, so an abandoned checkout cannot be paid after the slot is
-  released. The session id is stored in `payments`.
-- **Return from checkout** (`src/lib/booking/confirm.ts`): when Stripe sends the visitor back
-  with `?paid=1`, the page asks Stripe whether the session is paid and confirms the booking
-  right away. This is what makes local development work without any webhook tooling.
-- **Webhook** (`src/app/api/stripe/webhook/route.ts`): verifies Stripe's signature over the
-  raw body, stores the event id in `stripe_events` (the primary key makes replays no-ops),
-  then calls one database function:
-  - `checkout.session.completed` → `confirm_booking_payment`: marks the payment paid and the
-    booking confirmed, in one transaction.
-  - `checkout.session.expired` → `expire_checkout_session`: releases the slot.
-- **Edge case:** if the hold lapsed and someone else took the slot before the payment
-  arrived, the booking is cancelled, the payment stays recorded as paid, and the server log
-  says the session needs a manual refund or reschedule.
+`PAYPAL_ENV=sandbox` moves no money and shows a notice on the booking page. `PAYPAL_ENV=live`
+charges for real.
 
-**Clients are never emailed.** The booking page tells them on the spot whether the time was secured, and it is the record of their booking.
+**Emails** (`src/lib/booking/notifications.ts`, needs `RESEND_API_KEY`): the client gets the
+confirmed time and the address to write to if they want to change or cancel it. The owner gets
+who paid, how much and when the call is.
 
-**To testing locally without the Stripe CLI** The return page confirms the payment on its own, so the normal flow already works locally. To exercise the webhook path itself, replay it with the script instead of the Stripe CLI:
+### Stripe (disabled)
+
+The code is still in `src/lib/stripe` and works in test mode only: `getStripe()` refuses an
+`sk_live_` key. Set `PAYMENT_PROVIDER=stripe` and the test keys to use it. To replay its webhook
+locally:
 
 ```bash
 npm run payment:simulate              # confirm the latest pending payment
 node scripts/simulate-payment.mjs --expire   # release its slot instead
 ```
-
-It reads the newest pending payment, builds the same `checkout.session.completed` event
-Stripe would send, signs it with `STRIPE_WEBHOOK_SECRET` and posts it to the dev server.
-Locally that secret can be any string (for example `whsec_local_dev`), because only this app verifies it.
-Full local run: start a booking, pay on Stripe with the test card `4242 4242 4242 4242` (any future expiry, any CVC), then run `npm run payment:simulate` to confirm it.
-
-Stripe CLI is an alternative, not a requirement:
-```bash
-brew install stripe/stripe-cli/stripe
-stripe login
-stripe listen --forward-to localhost:3000/api/stripe/webhook
-```
-
-**In production no tooling is needed:** we need to create the endpoint in the Stripe dashboard pointing at `https://your-domain/api/stripe/webhook` and copy the `whsec_...` it gives you into the deployment environment. Stripe then calls the endpoint directly.
 
 ## Scripts
 
@@ -132,7 +122,7 @@ stripe listen --forward-to localhost:3000/api/stripe/webhook
 - `npm run check` — Typecheck + ESLint + Stylelint
 - `npm run db:migrate` — Apply pending SQL migrations to Supabase
 - `npm run db:types` — Regenerate database types from the live schema
-- `npm run payment:simulate` — Replay a paid Stripe webhook locally (no Stripe CLI)
+- `npm run payment:simulate` — Replay a paid Stripe webhook locally (only with `PAYMENT_PROVIDER=stripe`)
 - `npm run db:push` — Alternative path through the Supabase CLI (unused; needs the CLI linked)
 
 

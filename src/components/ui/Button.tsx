@@ -3,7 +3,7 @@ import type { ComponentPropsWithRef } from "react";
 import { cx } from "@/lib/cx";
 import styles from "./Button.module.css";
 
-type ButtonVariant = "primary" | "secondary" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "paypal";
 type ButtonSize = "sm" | "md" | "lg";
 
 export type ButtonProps = ComponentPropsWithRef<"button"> & {

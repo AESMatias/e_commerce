@@ -66,7 +66,7 @@ export const es: Dictionary = {
       {
         title: "Confirma y lo construimos",
         description:
-          "Paga el anticipo de forma segura con Stripe y entregamos con alcance fijo, con avances en cada hito.",
+          "Paga el anticipo de forma segura con PayPal y entregamos con alcance fijo, con avances en cada hito.",
       },
     ],
     projectsTitle: "Últimos proyectos",
@@ -310,6 +310,8 @@ export const es: Dictionary = {
     reserving: "Reservando…",
     reserveTime: "Reservar este horario",
     continueToPayment: "Continuar al pago",
+    payWith: "Pagar con",
+    openingPayPal: "Abriendo PayPal…",
     holdHint: "Tu horario queda reservado 35 minutos mientras pagas el anticipo.",
     noHoldHint: "Aún no se reserva ningún horario: lo coordinamos juntos después del pago.",
     consentBefore: "Al continuar aceptas los ",
@@ -337,8 +339,24 @@ export const es: Dictionary = {
     productName: "{name} — anticipo de la llamada inicial",
     productDescription: "Anticipo para confirmar tu llamada inicial. Se descuenta del precio del paquete {name}.",
   },
+  emails: {
+    subjectScheduled: "Tu llamada está agendada: {when}",
+    subjectUnscheduled: "Tu paquete está reservado: {name}",
+    greeting: "Hola {name}:",
+    introScheduled: "Recibimos tu pago y tu llamada quedó confirmada para el:",
+    introUnscheduled: "Recibimos tu pago y tu paquete quedó reservado. Responde este correo para acordar un horario.",
+    package: "Paquete",
+    depositPaid: "Anticipo pagado",
+    remaining: "El anticipo se descuenta del precio del paquete.",
+    addToCalendar: "Agregar a tu calendario",
+    calendarTitle: "Llamada con {business}: {name}",
+    change: "Si no puedes a esa hora, o quieres cambiar o cancelar la llamada, escribe a {email}.",
+    viewBooking: "Ver tu reserva",
+  },
   demo: {
     badge: "Entorno de demostración",
+    payPalBefore: "El pago funciona en el entorno de prueba de PayPal, así que ",
+    payPalAfter: ". Paga con una cuenta de prueba de PayPal.",
     textBefore: "El pago funciona en el modo de prueba de Stripe, así que ",
     textStrong: "no se cobra dinero",
     textAfter:
@@ -365,22 +383,30 @@ export const es: Dictionary = {
     depositDue: "Anticipo a pagar",
     bookedBy: "Reservado por",
     confirmedScheduledNote:
-      "El horario de arriba ahora es tuyo: nadie más puede tomarlo. Fue un pago de prueba de Stripe, así que no se cobró nada.",
+      "El horario de arriba ahora es tuyo: nadie más puede tomarlo.",
     confirmedUnscheduledNote:
-      "Tu paquete está reservado sin horario. Escríbenos cuando quieras y acordamos uno. Fue un pago de prueba de Stripe, así que no se cobró nada.",
-    keepPage: "Guarda esta página: es el registro de tu reserva. No se envía un email de confirmación.",
+      "Tu paquete está reservado sin horario. Escríbenos cuando quieras y acordamos uno.",
+    testNote: "Fue un pago de prueba, así que no se cobró nada.",
+    changeNote: "Para cambiarla o cancelarla, escribe a",
+    keepPage: "Guarda esta página: es el registro de tu reserva.",
+    emailSent: "También te enviamos los detalles por email.",
+    eyebrowProblem: "Pago recibido",
+    headingProblem: "Esta reserva no está activa",
+    problemNote:
+      "Recibimos tu pago, pero el horario no está reservado. Para acordar otro horario o consultar por un reembolso, escribe a",
+    unpaidNote: "El pago no se completó y no se cobró nada. Puedes intentarlo de nuevo.",
     backHome: "Volver al inicio",
     releasedNote:
-      "El anticipo no se pagó a tiempo, así que esta reserva se liberó y el horario vuelve a estar disponible. Puedes empezar de nuevo cuando quieras.",
+      "El anticipo no se pagó a tiempo, así que esta reserva se liberó y no se cobró nada. Puedes empezar de nuevo cuando quieras.",
     chooseAnother: "Elegir otro horario",
     awaitingNote:
-      "Stripe recibió tu pago y estamos confirmando la reserva. Esta página se actualiza sola en unos segundos y te dirá si el horario quedó asegurado.",
+      "Tu pago se está procesando y estamos confirmando la reserva. Esta página se actualiza sola en unos segundos y te dirá si el horario quedó asegurado.",
     heldScheduledUntil: "Este horario está reservado hasta las {time}. Paga el anticipo antes para confirmarlo.",
     heldUnscheduledUntil: "Esta reserva está apartada hasta las {time}. Paga el anticipo antes para confirmarla.",
     payDeposit: "Pagar anticipo",
     startAgain: "Empezar de nuevo",
     refreshTimeout:
-      "Esto está tardando más de lo normal. Tu pago está seguro: recarga esta página en un minuto para ver si el horario quedó asegurado.",
+      "Esto está tardando más de lo normal. Recarga esta página en un minuto para ver si el horario quedó asegurado.",
     confirming: "Confirmando tu pago",
   },
   legal: {

@@ -87,7 +87,7 @@ export const termsEs = {
       <p>
         Para cancelar o pedir un reembolso, escribe a <a href={`mailto:${email}`}>{email}</a>{" "}
         desde el email con el que reservaste. Los reembolsos aprobados vuelven al medio de pago
-        original a través de Stripe. Tu banco puede tardar entre 5 y 10 días hábiles en
+        original a través de PayPal. Tu banco puede tardar entre 5 y 10 días hábiles en
         reflejarlos.
       </p>
       <p>

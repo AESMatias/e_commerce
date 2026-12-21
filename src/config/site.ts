@@ -18,7 +18,7 @@ export const siteConfig = {
    * Date shown on the privacy policy and the terms, as YYYY-MM-DD (each page
    * formats it in the visitor's language). Update it with any change.
    */
-  legalUpdated: "2026-09-16",
+  legalUpdated: "2026-12-21",
   /** How the AI advisor introduces the business. Edit this to change its pitch. */
   business: "a software studio that sells fixed-scope development packages",
   // The site description lives in src/i18n/dictionaries (meta.description).

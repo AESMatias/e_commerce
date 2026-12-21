@@ -1,5 +1,7 @@
 import type Stripe from "stripe";
-import { sendBookingConfirmedEmails } from "@/lib/booking/notifications";
+import { defaultLocale } from "@/i18n/config";
+import { sendBookingConfirmedEmails, sendSlotConflictEmail } from "@/lib/booking/notifications";
+import { getPaymentProvider } from "@/lib/payments/checkout";
 import { getStripe, isStripeConfigured } from "@/lib/stripe/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -8,7 +10,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!isStripeConfigured() || !webhookSecret) {
+  if (getPaymentProvider() !== "stripe" || !isStripeConfigured() || !webhookSecret) {
     return new Response("Stripe is not configured.", { status: 503 });
   }
 
@@ -65,13 +67,14 @@ export async function POST(request: Request) {
       }
 
       if (data === "confirmed" && session.metadata?.booking_id) {
-        await sendBookingConfirmedEmails(session.metadata.booking_id);
+        await sendBookingConfirmedEmails(session.metadata.booking_id, defaultLocale);
       }
 
       if (data === "slot_conflict") {
         console.error(
           `Paid session ${session.id} could not be confirmed: the slot was taken. Refund or reschedule manually.`,
         );
+        if (session.metadata?.booking_id) await sendSlotConflictEmail(session.metadata.booking_id);
       }
       break;
     }

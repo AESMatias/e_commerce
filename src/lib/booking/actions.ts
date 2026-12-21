@@ -7,8 +7,7 @@ import { interpolate } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getDictionary } from "@/i18n/server";
 import { getPackageBySlug } from "@/lib/catalog";
-import { createDepositCheckout } from "@/lib/stripe/checkout";
-import { isStripeConfigured } from "@/lib/stripe/client";
+import { createDepositCheckout, isPaymentConfigured } from "@/lib/payments/checkout";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type FieldName = "fullName" | "email" | "company" | "projectNotes" | "startsAt";
@@ -89,7 +88,7 @@ export async function createBookingAction(
 
   const input = parsed.data;
 
-  if (!isStripeConfigured()) {
+  if (!isPaymentConfigured()) {
     return { status: "error", message: errors.paymentsUnavailable };
   }
 
@@ -122,7 +121,7 @@ export async function createBookingAction(
     return { status: "error", message: errors.reserveFailed };
   }
 
-  // 2. Create the Stripe Checkout session for the deposit.
+  // 2. Create the payment for the deposit.
   const packageName = `${found.service.name} ${found.servicePackage.name}`;
   let checkoutUrl: string;
   try {
@@ -141,6 +140,6 @@ export async function createBookingAction(
     return { status: "error", message: errors.checkoutFailed };
   }
 
-  // 3. Hand the visitor over to Stripe's hosted checkout page.
+  // 3. Hand the visitor over to the provider's payment page.
   redirect(checkoutUrl);
 }

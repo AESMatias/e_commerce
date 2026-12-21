@@ -72,3 +72,12 @@
   background-color: var(--color-surface-raised);
   color: var(--color-text);
 }
+
+.paypal {
+  background-color: #ffc439;
+  color: #111827;
+}
+
+.paypal:hover {
+  background-color: #f2ba36;
+}

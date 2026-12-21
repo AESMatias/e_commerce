@@ -8,6 +8,7 @@ import { interpolate } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
 import { getPackageBySlug } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import { getPaymentProvider, isTestPayment } from "@/lib/payments/checkout";
 import { getAvailableSlots } from "@/lib/scheduling";
 import styles from "./page.module.css";
 
@@ -40,6 +41,8 @@ export default async function BookPage({ params }: BookPageProps) {
 
   const { service, servicePackage } = found;
   const slots = await getAvailableSlots();
+  const provider = getPaymentProvider();
+  const notice = isTestPayment() ? <DemoNotice provider={provider} /> : null;
 
   const selection = (
     <aside className={styles.summary}>
@@ -90,11 +93,12 @@ export default async function BookPage({ params }: BookPageProps) {
           packageSlug={servicePackage.slug}
           slots={slots}
           summary={selection}
-          notice={<DemoNotice />}
+          notice={notice}
+          withPayPal={provider === "paypal"}
         />
 
         <div className={styles.aside}>
-          <DemoNotice />
+          {notice}
           {selection}
         </div>
       </div>

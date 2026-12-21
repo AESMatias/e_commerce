@@ -31,9 +31,9 @@ export const privacyEn = {
 
       <h3>When you pay the deposit</h3>
       <p>
-        Payments are processed by <strong>Stripe</strong>. Your card details are entered on
-        Stripe&rsquo;s own checkout page and never reach our servers. We only receive the payment
-        status, the amount, the currency and Stripe&rsquo;s reference numbers.
+        Payments are processed by <strong>PayPal</strong>. Your PayPal login and card details are
+        entered on PayPal&rsquo;s own page and never reach our servers. We only receive the payment
+        status, the amount, the currency and PayPal&rsquo;s reference numbers.
       </p>
 
       <h3>When you use the AI advisor</h3>
@@ -69,7 +69,7 @@ export const privacyEn = {
         <li>Your light or dark theme preference, saved in your browser.</li>
         <li>A cookie that remembers the language you chose for the site.</li>
         <li>A session cookie for the site owner&rsquo;s admin panel, never set for visitors.</li>
-        <li>Cookies Stripe sets on its checkout page to prevent fraud.</li>
+        <li>Cookies PayPal sets on its checkout page to prevent fraud.</li>
       </ul>
       <p>Because these are strictly necessary, we do not ask for cookie consent.</p>
 
@@ -96,7 +96,7 @@ export const privacyEn = {
       <p>We only share data with the providers that run this site, and only what each one needs:</p>
       <ul>
         <li>
-          <strong>Stripe</strong>: payment processing.
+          <strong>PayPal</strong>: payment processing.
         </li>
         <li>
           <strong>Supabase</strong>: database hosting for bookings and recommendations.
@@ -149,7 +149,7 @@ export const privacyEn = {
       <h2>9. Security</h2>
       <p>
         Data travels over encrypted connections, access to the database is restricted to the
-        server, and card details are handled only by Stripe. No system is completely secure, but
+        server, and card details are handled only by PayPal. No system is completely secure, but
         we take reasonable measures to protect your data.
       </p>
 

@@ -15,7 +15,7 @@ export function isEmailConfigured(): boolean {
 }
 
 /**
- * Sends a transactional email through Resend. This is not implemented yet!!!
+ * Sends a transactional email through Resend.
  *
  * Never throws: a booking must stay confirmed even if the email fails, so
  * failures are logged and swallowed.
@@ -24,7 +24,7 @@ export async function sendEmail(input: SendEmailInput): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return false;
 
-  const from = process.env.EMAIL_FROM ?? `${siteConfig.name} <onboarding@resend.dev>`;
+  const from = process.env.EMAIL_FROM || `${siteConfig.name} <onboarding@resend.dev>`;
 
   try {
     const response = await fetch(RESEND_ENDPOINT, {

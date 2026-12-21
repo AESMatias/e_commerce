@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { createBookingAction, type BookingFormState } from "@/lib/booking/actions";
 import { formatDurationMinutes, formatSlotDate, formatSlotTime } from "@/lib/format";
 import type { AvailableSlot } from "@/lib/scheduling";
+import { PayPalLabel } from "./PayPalLabel";
 import styles from "./BookingScheduler.module.css";
 
 const INITIAL_STATE: BookingFormState = { status: "idle" };
@@ -42,11 +43,13 @@ function parseDayKey(key: string): Date {
 export function BookingScheduler({
   packageSlug,
   slots,
+  withPayPal,
   summary,
   notice,
 }: {
   packageSlug: string;
   slots: AvailableSlot[];
+  withPayPal: boolean;
   /** Shown above the details step on screens without the side column. */
   summary?: ReactNode;
   /** Shown above the submit button on screens without the side column. */
@@ -282,9 +285,15 @@ export function BookingScheduler({
       {state.message && <p className={styles.formError}>{state.message}</p>}
 
       <div className={styles.submit}>
-        <Button type="submit" size="lg" className={styles.pay} disabled={isPending || !canSubmit}>
-          {isPending ? t.scheduler.reserving : isScheduling ? t.scheduler.reserveTime : t.scheduler.continueToPayment}
-        </Button>
+        {withPayPal ? (
+          <Button type="submit" size="lg" variant="paypal" disabled={isPending || !canSubmit}>
+            {isPending ? t.scheduler.openingPayPal : <PayPalLabel>{t.scheduler.payWith}</PayPalLabel>}
+          </Button>
+        ) : (
+          <Button type="submit" size="lg" className={styles.pay} disabled={isPending || !canSubmit}>
+            {isPending ? t.scheduler.reserving : isScheduling ? t.scheduler.reserveTime : t.scheduler.continueToPayment}
+          </Button>
+        )}
         <p className={styles.hint}>
           {isScheduling ? t.scheduler.holdHint : t.scheduler.noHoldHint}
         </p>

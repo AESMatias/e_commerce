@@ -7,7 +7,8 @@ import styles from "./DemoNotice.module.css";
 
 const TEST_CARD = "4242 4242 4242 4242";
 
-export function DemoNotice({ className }: { className?: string }) {
+/** Only shown while payments are in test mode. */
+export function DemoNotice({ provider, className }: { provider: "paypal" | "stripe"; className?: string }) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
@@ -26,19 +27,23 @@ export function DemoNotice({ className }: { className?: string }) {
       <p className={styles.badge}>{t.demo.badge}</p>
 
       <p className={styles.text}>
-        {t.demo.textBefore}
+        {provider === "stripe" ? t.demo.textBefore : t.demo.payPalBefore}
         <strong className={styles.strong}>{t.demo.textStrong}</strong>
-        {t.demo.textAfter}
+        {provider === "stripe" ? t.demo.textAfter : t.demo.payPalAfter}
       </p>
 
-      <div className={styles.card}>
-        <span className={styles.cardNumber}>{TEST_CARD}</span>
-        <button type="button" className={styles.copy} onClick={copyCard}>
-          {copied ? t.common.copied : t.common.copy}
-        </button>
-      </div>
+      {provider === "stripe" && (
+        <>
+          <div className={styles.card}>
+            <span className={styles.cardNumber}>{TEST_CARD}</span>
+            <button type="button" className={styles.copy} onClick={copyCard}>
+              {copied ? t.common.copied : t.common.copy}
+            </button>
+          </div>
 
-      <p className={styles.hint}>{t.demo.hint}</p>
+          <p className={styles.hint}>{t.demo.hint}</p>
+        </>
+      )}
     </aside>
   );
 }

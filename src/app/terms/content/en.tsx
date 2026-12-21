@@ -88,7 +88,7 @@ export const termsEn = {
       <p>
         To cancel or ask for a refund, write to <a href={`mailto:${email}`}>{email}</a> with the
         email you booked with. Approved refunds go back to the original payment method through
-        Stripe. Your bank may take 5 to 10 business days to show them.
+        PayPal. Your bank may take 5 to 10 business days to show them.
       </p>
       <p>
         Because the deposit reserves a specific date and our time for you, and to the extent the
