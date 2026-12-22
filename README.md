@@ -4,7 +4,7 @@
 [![Alt text](https://img.youtube.com/vi/Y6AV1TaSasY/0.jpg)](https://www.youtube.com/watch?v=Y6AV1TaSasY)
 
 Productized development services website. An AI advisor recommends a service package,
-the client books a kickoff call and pays a deposit with PayPal.
+the client books a kickoff call and pays a small booking fee with PayPal.
 
 ## Stack
 
@@ -13,7 +13,7 @@ the client books a kickoff call and pays a deposit with PayPal.
 - CSS Modules for all styling.
 - Supabase (PostgreSQL) for the catalog, scheduling and bookings.
 - Advisor chat: Vercel AI SDK - Google Gemini.
-- PayPal for deposits (Stripe is included but disabled).
+- PayPal for payments (Stripe is included but disabled).
 
 ## Getting started
 
@@ -77,10 +77,13 @@ for a single instance. `I'm considering using Redis (Upstash) if the app scales 
 
 ## Payments
 
-Deposits are paid with PayPal. The visitor approves the payment on PayPal's own page, so card
+Booking a call costs `bookingFeeCents` (`src/config/site.ts`), paid with PayPal. It comes off the
+price if the client hires a project. Half the price is paid after the call, outside this site.
+
+The visitor approves the payment on PayPal's own page, so card
 details never reach this app.
 
-- **Order** (`src/lib/paypal/checkout.ts`): created with the deposit saved in the booking. Its
+- **Order** (`src/lib/paypal/checkout.ts`): created with the amount saved in the booking. Its
   id is stored in `payments`, in the `stripe_*` columns that both providers share.
 - **Charge** (`src/lib/paypal/settle.ts`): when the visitor comes back with `?paid=1`, the page
   captures the order, checks the amount and calls `confirm_booking_payment`. If the 35 minute

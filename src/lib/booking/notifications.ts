@@ -76,7 +76,7 @@ async function loadBooking(bookingId: string) {
     call: startsAt && endsAt ? { startsAt, endsAt } : null,
     /** Null when the client chose no time. */
     when: (locale: Locale) => (startsAt && endsAt ? formatSlotRange(startsAt, endsAt, timezone, locale) : null),
-    deposit: (locale: Locale) => formatPrice(booking.deposit_cents, booking.currency, locale),
+    paid: (locale: Locale) => formatPrice(booking.deposit_cents, booking.currency, locale),
     packageName: (locale: Locale) =>
       [
         service && (serviceTranslation(service.slug, locale)?.name ?? service.name),
@@ -105,8 +105,8 @@ function sendToClient(details: LoadedBooking, locale: Locale): Promise<boolean> 
       [
         paragraph(escapeHtml(interpolate(t.greeting, { name: customer.full_name }))),
         paragraph(when ? `${t.introScheduled}<br><strong>${escapeHtml(when)}</strong>` : t.introUnscheduled),
-        table([row(t.package, name), row(t.depositPaid, details.deposit(locale))]),
-        paragraph(t.remaining),
+        table([row(t.package, name), row(t.paid, details.paid(locale))]),
+        paragraph(interpolate(t.remaining, { fee: details.paid(locale) })),
         when ? paragraph(interpolate(t.change, { email: contact })) : "",
         call
           ? paragraph(
@@ -132,7 +132,7 @@ function sendToOwner(details: LoadedBooking, isConflict = false): Promise<boolea
   const { booking, customer, call } = details;
   const when = details.when("es");
   const name = details.packageName("es");
-  const deposit = details.deposit("es");
+  const paid = details.paid("es");
 
   const title = isConflict
     ? "Pago recibido, pero el horario ya estaba ocupado"
@@ -157,13 +157,13 @@ function sendToOwner(details: LoadedBooking, isConflict = false): Promise<boolea
   return sendEmail({
     to: ownerEmail(),
     replyTo: customer.email,
-    subject: `${isConflict ? "REVISAR: " : ""}${customer.full_name} pagó ${deposit} · ${when ?? "sin horario"}`,
+    subject: `${isConflict ? "REVISAR: " : ""}${customer.full_name} pagó ${paid} · ${when ?? "sin horario"}`,
     html: layout(
       [
         `<h2 style="margin:0 0 12px">${title}</h2>`,
         table([
           row("Horario", when ?? "Sin elegir, lo quiere acordar contigo"),
-          row("Anticipo", deposit),
+          row("Pagó", paid),
           row("Paquete", name),
           row("Nombre", customer.full_name),
           row("Email", customer.email),

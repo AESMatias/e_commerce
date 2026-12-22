@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { formatPrice } from "@/lib/format";
 
 const email = siteConfig.contactEmail;
+const fee = `${formatPrice(siteConfig.bookingFeeCents, "usd", "es")} USD`;
 
 /** The terms page in Spanish. Keep en.tsx in step with any change. */
 export const termsEs = {
   intro: (
     <p>
       Estos términos se aplican cuando usas este sitio y cuando reservas o compras un paquete. Al
-      pagar un anticipo confirmas que los leíste y los aceptas, incluida la{" "}
-      <a href="#refunds">política de anticipos y reembolsos</a>.
+      pagar para agendar una llamada confirmas que los leíste y los aceptas, incluida la{" "}
+      <a href="#refunds">política de reembolsos</a>.
     </p>
   ),
   body: (
@@ -42,8 +44,8 @@ export const termsEs = {
       <h2>3. La reserva y la llamada inicial</h2>
       <ul>
         <li>
-          Si eliges un horario, queda reservado durante 35 minutos mientras pagas el anticipo. Si
-          el anticipo no se paga en ese tiempo, la reserva se libera.
+          Si eliges un horario, queda reservado durante 35 minutos mientras pagas. Si no
+          pagas en ese tiempo, la reserva se libera.
         </li>
         <li>
           Si prefieres coordinar la llamada más tarde, te contactamos por email o WhatsApp después
@@ -52,30 +54,21 @@ export const termsEs = {
         <li>La llamada inicial dura unos 30 minutos y es en línea.</li>
       </ul>
 
-      <h2 id="refunds">4. Política de anticipos y reembolsos</h2>
+      <h2 id="refunds">4. Pago de la reserva y reembolsos</h2>
       <p>
-        El anticipo confirma tu reserva y aparta nuestro tiempo para tu proyecto.{" "}
-        <strong>Se descuenta por completo del precio del paquete</strong> que reservaste.
+        Agendar la llamada inicial cuesta <strong>{fee}</strong>. Ese pago aparta nuestro tiempo
+        para hablar de tu proyecto.{" "}
+        <strong>Si contratas un proyecto, se descuenta por completo de su precio.</strong>
       </p>
 
       <aside>
-        <strong>El anticipo no es reembolsable una vez que se cumple cualquiera de estas condiciones:</strong>
-        <ul>
-          <li>la llamada inicial ya se realizó;</li>
-          <li>cancelas o reprogramas con menos de 24 horas de anticipación a la llamada;</li>
-          <li>no te presentas a la llamada agendada sin avisar;</li>
-          <li>
-            en reservas sin horario definido, no respondes a nuestros mensajes para coordinar
-            dentro de los 14 días siguientes al pago;
-          </li>
-          <li>el trabajo en tu proyecto ya comenzó a petición tuya.</li>
-        </ul>
+        <strong>El pago de la reserva no es reembolsable si decides no contratar un proyecto</strong>,
+        ni si cancelas la llamada o no te presentas. Si no puedes asistir, escríbenos antes de la
+        llamada y la movemos a otro horario.
       </aside>
 
-      <h3>Cuándo se reembolsa el anticipo completo</h3>
+      <h3>Cuándo se reembolsa el pago de la reserva</h3>
       <ul>
-        <li>Cancelas al menos 24 horas antes de la llamada agendada.</li>
-        <li>En reservas sin horario definido, cancelas antes de acordar un horario para la llamada.</li>
         <li>
           Nosotros cancelamos la llamada, o no podemos realizarla, y no aceptas el horario
           alternativo que te ofrecemos.
@@ -85,23 +78,27 @@ export const termsEs = {
 
       <h3>Cómo funcionan los reembolsos</h3>
       <p>
-        Para cancelar o pedir un reembolso, escribe a <a href={`mailto:${email}`}>{email}</a>{" "}
-        desde el email con el que reservaste. Los reembolsos aprobados vuelven al medio de pago
-        original a través de PayPal. Tu banco puede tardar entre 5 y 10 días hábiles en
-        reflejarlos.
+        Para cambiar o cancelar una reserva, o pedir un reembolso, escribe a{" "}
+        <a href={`mailto:${email}`}>{email}</a> desde el email con el que reservaste. Los
+        reembolsos aprobados vuelven al medio de pago original a través de PayPal. Tu banco puede
+        tardar entre 5 y 10 días hábiles en reflejarlos.
       </p>
       <p>
-        Como el anticipo reserva una fecha específica y nuestro tiempo para ti, y en la medida en
-        que la ley lo permita, el derecho de retracto del artículo 3 bis de la Ley 19.496 no se
-        aplica al anticipo una vez que se cumple cualquiera de las condiciones anteriores. Esto no
-        limita ninguna garantía legal a la que tengas derecho si no prestamos el servicio.
+        Como el pago de la reserva aparta nuestro tiempo para ti, y en la medida en que la ley lo
+        permita, no se le aplica el derecho de retracto del artículo 3 bis de la Ley 19.496. Esto
+        no limita ninguna garantía legal a la que tengas derecho si no prestamos el servicio.
       </p>
 
-      <h2>5. Pago del resto del precio</h2>
+      <h2>5. Pago del proyecto</h2>
       <p>
-        El resto del precio, descontado el anticipo, se paga según lo acordado en la llamada
-        inicial, por ejemplo por hitos o contra entrega. Los entregables pueden retenerse hasta que
-        se realicen los pagos correspondientes.
+        Si decides seguir después de la llamada, pagas el{" "}
+        <strong>50% del precio antes de empezar</strong>, menos lo que ya pagaste por la reserva.
+        El otro 50% se paga según lo acordado en la llamada inicial, por ejemplo por hitos o contra
+        entrega. Los entregables pueden retenerse hasta que se realicen los pagos correspondientes.
+      </p>
+      <p>
+        Si cancelas antes de que empecemos, ese 50% se devuelve. Una vez que el trabajo comenzó a
+        petición tuya, no es reembolsable.
       </p>
 
       <h2>6. Tus responsabilidades</h2>
@@ -158,7 +155,7 @@ export const termsEs = {
 
       <h2>12. Cambios en estos términos</h2>
       <p>
-        Podemos actualizar estos términos. La versión publicada cuando pagas el anticipo es la que
+        Podemos actualizar estos términos. La versión publicada cuando pagas es la que
         se aplica a tu reserva.
       </p>
 

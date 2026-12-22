@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { BookingScheduler } from "@/components/booking/BookingScheduler";
 import { DemoNotice } from "@/components/booking/DemoNotice";
 import { Container } from "@/components/layout/Container";
+import { siteConfig } from "@/config/site";
 import { interpolate } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
 import { getPackageBySlug } from "@/lib/catalog";
@@ -42,6 +43,8 @@ export default async function BookPage({ params }: BookPageProps) {
   const { service, servicePackage } = found;
   const slots = await getAvailableSlots();
   const provider = getPaymentProvider();
+  const fee = formatPrice(siteConfig.bookingFeeCents, servicePackage.currency, locale);
+  const deposit = formatPrice(servicePackage.depositCents, servicePackage.currency, locale);
   const notice = isTestPayment() ? <DemoNotice provider={provider} /> : null;
 
   const selection = (
@@ -62,9 +65,11 @@ export default async function BookPage({ params }: BookPageProps) {
         </div>
         <div className={styles.summaryFact}>
           <dt className={styles.summaryLabel}>{t.book.dueNow}</dt>
-          <dd className={styles.summaryValue}>
-            {formatPrice(servicePackage.depositCents, servicePackage.currency, locale)}
-          </dd>
+          <dd className={styles.summaryValue}>{fee}</dd>
+        </div>
+        <div className={styles.summaryFact}>
+          <dt className={styles.summaryLabel}>{t.book.beforeWeStart}</dt>
+          <dd className={styles.summaryValue}>{deposit}</dd>
         </div>
         <div className={styles.summaryFact}>
           <dt className={styles.summaryLabel}>{t.book.timeline}</dt>
@@ -95,6 +100,8 @@ export default async function BookPage({ params }: BookPageProps) {
           summary={selection}
           notice={notice}
           withPayPal={provider === "paypal"}
+          fee={fee}
+          deposit={deposit}
         />
 
         <div className={styles.aside}>

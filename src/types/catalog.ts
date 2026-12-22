@@ -9,6 +9,7 @@ export interface ServicePackage {
   name: string;
   summary: string;
   priceCents: number;
+  /** Half the price, paid after the call and before the work starts. */
   depositCents: number;
   currency: string;
   timeline: string;

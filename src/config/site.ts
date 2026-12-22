@@ -6,6 +6,11 @@ export const siteConfig = {
   /** Public contact for customers, privacy requests and refunds. */
   contactEmail: "plutarco1677@gmail.com",
   /**
+   * What booking a call costs. It comes off the price if the client hires a
+   * project and is not refunded if they don't.
+   */
+  bookingFeeCents: 200,
+  /**
    * Who legally provides the service, as shown in the privacy policy and the
    * terms, in each language. Replace it with the company's legal name once it
    * is incorporated.

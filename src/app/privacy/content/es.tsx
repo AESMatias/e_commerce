@@ -29,7 +29,7 @@ export const privacyEs = {
         <li>El paquete que elegiste y, si elegiste uno, el horario de tu llamada inicial.</li>
       </ul>
 
-      <h3>Cuando pagas el anticipo</h3>
+      <h3>Cuando pagas para agendar una llamada</h3>
       <p>
         Los pagos los procesa <strong>PayPal</strong>. Tu cuenta de PayPal y los datos de tu
         tarjeta se ingresan en la página de PayPal y nunca llegan a nuestros servidores. Solo recibimos el estado
@@ -81,7 +81,7 @@ export const privacyEs = {
       <ul>
         <li>
           <strong>Para prestar el servicio que pediste:</strong> reservar tu llamada, cobrar el
-          anticipo, contactarte y entregar tu proyecto.
+          pago, contactarte y entregar tu proyecto.
         </li>
         <li>
           <strong>Para recomendarte un paquete</strong> cuando usas el asesor IA.

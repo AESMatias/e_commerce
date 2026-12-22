@@ -6,7 +6,9 @@ export function formatPrice(cents: number, currency = "usd", locale: Locale = de
   return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
     currency: currency.toUpperCase(),
-    maximumFractionDigits: 0,
+    // Cents only when there are any: "$2,500" but "$62.50"
+    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
 }
 

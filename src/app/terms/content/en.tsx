@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { formatPrice } from "@/lib/format";
 
 const email = siteConfig.contactEmail;
+const fee = `${formatPrice(siteConfig.bookingFeeCents, "usd", "en")} USD`;
 
 /** The terms page in English. Keep es.tsx in step with any change. */
 export const termsEn = {
   intro: (
     <p>
       These terms apply when you use this website and when you book or buy a package. By
-      paying a deposit you confirm that you have read and accept them, including the{" "}
-      <a href="#refunds">deposit and refund policy</a>.
+      paying to book a call you confirm that you have read and accept them, including the{" "}
+      <a href="#refunds">refund policy</a>.
     </p>
   ),
   body: (
@@ -41,8 +43,8 @@ export const termsEn = {
       <h2>3. Booking and the kickoff call</h2>
       <ul>
         <li>
-          If you pick a time, the slot is held for 35 minutes while you pay the deposit. If the
-          deposit is not paid in that time, the booking is released.
+          If you pick a time, the slot is held for 35 minutes while you pay. If you do
+          not pay in that time, the booking is released.
         </li>
         <li>
           If you choose to arrange the call later, we contact you by email or WhatsApp after
@@ -51,32 +53,20 @@ export const termsEn = {
         <li>The kickoff call lasts about 30 minutes and is held online.</li>
       </ul>
 
-      <h2 id="refunds">4. Deposit and refund policy</h2>
+      <h2 id="refunds">4. Booking fee and refund policy</h2>
       <p>
-        The deposit confirms your booking and reserves our time for your project. It is{" "}
-        <strong>credited in full toward the price of the package</strong> you booked.
+        Booking the kickoff call costs <strong>{fee}</strong>. It reserves our time to talk about
+        your project. <strong>If you hire a project, it is deducted in full from its price.</strong>
       </p>
 
       <aside>
-        <strong>The deposit is non-refundable once any of these conditions is met:</strong>
-        <ul>
-          <li>the kickoff call has taken place;</li>
-          <li>you cancel or reschedule less than 24 hours before the scheduled call;</li>
-          <li>you do not attend the scheduled call without notice;</li>
-          <li>
-            for bookings without a set time, you do not reply to our scheduling messages within
-            14 days of payment;
-          </li>
-          <li>work on your project has started at your request.</li>
-        </ul>
+        <strong>The booking fee is not refundable if you decide not to hire a project</strong>, or
+        if you cancel or miss the call. If you cannot make it, write to us before the call and we
+        will move it to another time.
       </aside>
 
-      <h3>When the deposit is refunded in full</h3>
+      <h3>When the booking fee is refunded</h3>
       <ul>
-        <li>You cancel at least 24 hours before the scheduled call.</li>
-        <li>
-          For bookings without a set time, you cancel before a call time has been agreed.
-        </li>
         <li>
           We cancel the call, or cannot hold it, and you do not accept the alternative time we
           offer.
@@ -86,23 +76,28 @@ export const termsEn = {
 
       <h3>How refunds work</h3>
       <p>
-        To cancel or ask for a refund, write to <a href={`mailto:${email}`}>{email}</a> with the
-        email you booked with. Approved refunds go back to the original payment method through
-        PayPal. Your bank may take 5 to 10 business days to show them.
+        To change or cancel a booking, or to ask for a refund, write to{" "}
+        <a href={`mailto:${email}`}>{email}</a> with the email you booked with. Approved refunds go
+        back to the original payment method through PayPal. Your bank may take 5 to 10 business
+        days to show them.
       </p>
       <p>
-        Because the deposit reserves a specific date and our time for you, and to the extent the
-        law allows, the right of withdrawal (<em>derecho de retracto</em>) under article 3 bis of
-        Chilean Law 19.496 does not apply to the deposit once any of the conditions above is met.
-        This does not limit any legal guarantee you are entitled to if we fail to provide the
-        service.
+        Because the booking fee reserves our time for you, and to the extent the law allows, the
+        right of withdrawal (<em>derecho de retracto</em>) under article 3 bis of Chilean Law
+        19.496 does not apply to it. This does not limit any legal guarantee you are entitled to
+        if we fail to provide the service.
       </p>
 
-      <h2>5. Payment of the remaining price</h2>
+      <h2>5. Payment of the project</h2>
       <p>
-        The rest of the price, after the deposit, is paid as agreed on the kickoff call, for
-        example in milestones or on delivery. Deliverables may be withheld until the corresponding
-        payments are made.
+        If you decide to go ahead after the call, you pay{" "}
+        <strong>50% of the price before we start</strong>, minus the booking fee you already paid.
+        The other 50% is paid as agreed on the kickoff call, for example in milestones or on
+        delivery. Deliverables may be withheld until the corresponding payments are made.
+      </p>
+      <p>
+        If you cancel before we start, that 50% is refunded. Once work on your project has started
+        at your request, it is not refundable.
       </p>
 
       <h2>6. Your responsibilities</h2>
@@ -155,7 +150,7 @@ export const termsEn = {
 
       <h2>12. Changes to these terms</h2>
       <p>
-        We may update these terms. The version published when you pay the deposit is the one that
+        We may update these terms. The version published when you pay is the one that
         applies to your booking.
       </p>
 

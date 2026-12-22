@@ -301,6 +301,22 @@
   font-size: var(--text-sm);
 }
 
+/* Red so that nobody pays without having read it. */
+.feeNotice {
+  padding: var(--space-4);
+  border: 1px solid #dc2626;
+  border-radius: var(--radius-md);
+  background-color: rgb(220 38 38 / 8%);
+  color: #b91c1c;
+  font-size: var(--text-sm);
+}
+
+:global(html[data-theme="dark"]) .feeNotice {
+  border-color: #ef4444;
+  background-color: rgb(239 68 68 / 12%);
+  color: #fca5a5;
+}
+
 .formError {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-accent);

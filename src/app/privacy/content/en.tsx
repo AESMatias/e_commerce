@@ -29,7 +29,7 @@ export const privacyEn = {
         <li>The package you chose and, if you picked one, the time of your kickoff call.</li>
       </ul>
 
-      <h3>When you pay the deposit</h3>
+      <h3>When you pay to book a call</h3>
       <p>
         Payments are processed by <strong>PayPal</strong>. Your PayPal login and card details are
         entered on PayPal&rsquo;s own page and never reach our servers. We only receive the payment
@@ -77,7 +77,7 @@ export const privacyEn = {
       <ul>
         <li>
           <strong>To provide the service you asked for:</strong> reserving your call, taking the
-          deposit, contacting you and delivering your project.
+          payment, contacting you and delivering your project.
         </li>
         <li>
           <strong>To recommend a package</strong> when you use the AI advisor.

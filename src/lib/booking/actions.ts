@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { siteConfig } from "@/config/site";
 import { interpolate } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getDictionary } from "@/i18n/server";
@@ -121,12 +122,19 @@ export async function createBookingAction(
     return { status: "error", message: errors.reserveFailed };
   }
 
-  // 2. Create the payment for the deposit.
+  // 2. Create the payment. Only the booking fee is charged here, not the
+  //    package deposit that the hold copies from the catalog.
   const packageName = `${found.service.name} ${found.servicePackage.name}`;
   let checkoutUrl: string;
   try {
+    const { error: feeError } = await supabase
+      .from("bookings")
+      .update({ deposit_cents: siteConfig.bookingFeeCents })
+      .eq("id", booking.id);
+    if (feeError) throw new Error(`Failed to set the booking fee: ${feeError.message}`);
+
     checkoutUrl = await createDepositCheckout({
-      booking,
+      booking: { ...booking, deposit_cents: siteConfig.bookingFeeCents },
       customerEmail: input.email,
       productName: interpolate(t.checkout.productName, { name: packageName }),
       productDescription: interpolate(t.checkout.productDescription, { name: packageName }),

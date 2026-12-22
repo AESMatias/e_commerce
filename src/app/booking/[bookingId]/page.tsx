@@ -40,7 +40,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
   const supabase = createAdminClient();
 
   // The visitor comes back here right after approving the payment. With PayPal
-  // this is the moment the deposit is charged.
+  // this is the moment the booking fee is charged.
   const outcome = paid === "1" ? await verifyAndConfirmBooking(bookingId, locale) : null;
 
   const { data: booking } = await supabase
@@ -137,7 +137,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
             </dd>
           </div>
           <div className={styles.fact}>
-            <dt className={styles.label}>{isConfirmed || isProblem ? copy.depositPaid : copy.depositDue}</dt>
+            <dt className={styles.label}>{isConfirmed || isProblem ? copy.amountPaid : copy.amountDue}</dt>
             <dd className={styles.value}>{formatPrice(booking.deposit_cents, booking.currency, locale)}</dd>
           </div>
           <div className={styles.fact}>
@@ -198,7 +198,7 @@ export default async function BookingPage({ params, searchParams }: BookingPageP
             {payment?.stripe_checkout_url ? (
               <Button asChild variant={isStripePayment ? "primary" : "paypal"}>
                 <a href={payment.stripe_checkout_url}>
-                  {isStripePayment ? copy.payDeposit : <PayPalLabel>{t.scheduler.payWith}</PayPalLabel>}
+                  {isStripePayment ? copy.payNow : <PayPalLabel>{t.scheduler.payWith}</PayPalLabel>}
                 </a>
               </Button>
             ) : (

@@ -44,12 +44,18 @@ export function BookingScheduler({
   packageSlug,
   slots,
   withPayPal,
+  fee,
+  deposit,
   summary,
   notice,
 }: {
   packageSlug: string;
   slots: AvailableSlot[];
   withPayPal: boolean;
+  /** Charged now, already formatted. */
+  fee: string;
+  /** Half the price, charged after the call. */
+  deposit: string;
   /** Shown above the details step on screens without the side column. */
   summary?: ReactNode;
   /** Shown above the submit button on screens without the side column. */
@@ -283,6 +289,11 @@ export function BookingScheduler({
 
       {state.fieldErrors?.startsAt && <p className={styles.formError}>{state.fieldErrors.startsAt}</p>}
       {state.message && <p className={styles.formError}>{state.message}</p>}
+
+      <p className={styles.feeNotice}>
+        <strong>{interpolate(t.scheduler.feeTitle, { fee })}</strong>{" "}
+        {interpolate(t.scheduler.feeText, { fee, deposit })}
+      </p>
 
       <div className={styles.submit}>
         {withPayPal ? (

@@ -8,7 +8,7 @@ import type { Service, ServicePackage } from "@/types/catalog";
 export type CatalogPackage = { service: Service; servicePackage: ServicePackage };
 
 const CATALOG_QUERY =
-  "slug, name, tagline, description, icon, ideal_for, service_packages (slug, tier, name, summary, price_cents, deposit_cents, currency, timeline_weeks_min, timeline_weeks_max, deliverables, is_popular, sort_order)";
+  "slug, name, tagline, description, icon, ideal_for, service_packages (slug, tier, name, summary, price_cents, currency, timeline_weeks_min, timeline_weeks_max, deliverables, is_popular, sort_order)";
 
 /**
  * Active services with their active packages, ordered for display. The
@@ -45,7 +45,7 @@ export async function getCatalog(locale: Locale = defaultLocale): Promise<Servic
           name: translated?.name ?? pkg.name,
           summary: translated?.summary ?? pkg.summary,
           priceCents: pkg.price_cents,
-          depositCents: pkg.deposit_cents,
+          depositCents: Math.round(pkg.price_cents / 2),
           currency: pkg.currency,
           timeline: formatTimeline(pkg.timeline_weeks_min, pkg.timeline_weeks_max, locale),
           deliverables,
