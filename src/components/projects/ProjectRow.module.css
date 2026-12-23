@@ -75,12 +75,18 @@
   text-wrap: pretty;
 }
 
-/* Technologies, with the buttons at their right */
+/* Technologies and buttons. The buttons go on the side nearest the middle of
+   the page, so they swap when the row is flipped. */
 .foot {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, max-content) auto;
+  justify-content: start;
   align-items: center;
-  gap: var(--space-4);
+  gap: clamp(var(--space-4), 6cqw, var(--space-12));
+}
+
+.row[data-flip] .foot {
+  grid-template-columns: auto minmax(0, max-content);
 }
 
 .tech {
@@ -126,6 +132,10 @@
   gap: var(--space-3);
 }
 
+.row[data-flip] .actions {
+  order: -1;
+}
+
 /* Wide: text on one side, screenshot on the other */
 @container (width >= 62rem) {
   .shot,
@@ -159,7 +169,12 @@
   }
 
   .foot {
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-6);
+  }
+
+  .row[data-flip] .foot {
+    gap: clamp(var(--space-6), 3cqw, var(--space-12));
   }
 
   .phone {

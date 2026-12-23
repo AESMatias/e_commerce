@@ -36,11 +36,11 @@
 .header::before {
   background-image:
     linear-gradient(rgb(255 255 255 / 15%), transparent 34%, transparent 72%, rgb(140 185 255 / 18%)),
-    linear-gradient(90deg, rgb(47 107 255 / 34%), rgb(24 66 176 / 24%) 24%, rgb(24 66 176 / 24%) 76%, rgb(47 107 255 / 34%));
+    linear-gradient(90deg, rgb(38 92 230 / 50%), rgb(16 48 138 / 46%) 24%, rgb(16 48 138 / 46%) 76%, rgb(38 92 230 / 50%));
   box-shadow:
     inset 0 0 12px rgb(150 190 255 / 30%),
     0 14px 34px -16px rgb(4 14 48 / 75%);
-  backdrop-filter: blur(2.5px) saturate(180%) brightness(0.56);
+  backdrop-filter: blur(5px) saturate(170%) brightness(0.44);
 }
 
 /* The cut edge, brighter where the light hits */
