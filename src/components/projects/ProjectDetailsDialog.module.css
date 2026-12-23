@@ -1,8 +1,4 @@
-/*
- * A project's details, opened from its card. Same dialog as the package
- * comparison; the screenshot on top sits in a browser-window frame so it
- * reads as the live site rather than as decoration.
- */
+/* Project details, with the screenshot in a browser frame */
 .content {
   gap: var(--space-5);
 }
@@ -209,6 +205,10 @@
 
 .techItem[data-tech="rust"] svg {
   color: #f0a36b;
+}
+
+.techItem[data-tech="wordpress"] svg {
+  color: #3a9bc9;
 }
 
 .techItem[data-tech="woocommerce"] svg {

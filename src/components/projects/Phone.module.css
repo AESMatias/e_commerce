@@ -1,0 +1,125 @@
+/* Sized in cqw of its own box, so the whole phone scales with its width. */
+.phone {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 390 / 812;
+  width: 100%;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 3.2cqw solid #05070d;
+  border-radius: 16.5cqw;
+  background-color: var(--bar, #fff);
+  box-shadow:
+    0 0 0 0.5cqw #1a1e27,
+    0 0 0 1.4cqw #7d8696,
+    0 0 0 1.8cqw #2b303b,
+    0 2.4rem 3.6rem -1rem rgb(0 0 0 / 65%);
+}
+
+/* Side buttons */
+.phone::before,
+.phone::after {
+  position: absolute;
+  width: 1.4cqw;
+  border-radius: 1cqw;
+  background-color: #5c6473;
+  content: "";
+}
+
+.phone::before {
+  top: 26%;
+  left: -2.7cqw;
+  height: 7.5%;
+  box-shadow: 0 19cqw 0 #5c6473;
+}
+
+.phone::after {
+  top: 30%;
+  right: -2.7cqw;
+  height: 11.5%;
+}
+
+.status {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 13.5cqw;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5cqw 6cqw 0 9cqw;
+  background-color: var(--bar, #fff);
+  color: var(--bar-ink, #0d1220);
+  font-size: 4.3cqw;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+.status svg {
+  width: 17cqw;
+}
+
+/* The island */
+.status::after {
+  position: absolute;
+  top: 3cqw;
+  left: 50%;
+  width: 28cqw;
+  height: 8cqw;
+  border-radius: 4cqw;
+  background-color: #000;
+  content: "";
+  translate: -50% 0;
+}
+
+.view {
+  container-type: size;
+  flex: 1;
+  overflow: hidden;
+}
+
+.page {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: browse 44s linear infinite alternate paused;
+}
+
+:global([data-live]) .page {
+  animation-play-state: running;
+  will-change: transform;
+}
+
+.home {
+  position: absolute;
+  bottom: 2cqw;
+  left: 50%;
+  width: 34cqw;
+  height: 1.2cqw;
+  border-radius: 1cqw;
+  background-color: rgb(120 126 138 / 85%);
+  translate: -50% 0;
+}
+
+@keyframes browse {
+  0%,
+  4% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  96%,
+  100% {
+    transform: translate3d(0, calc(100cqh - 100%), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
+}

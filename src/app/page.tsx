@@ -7,7 +7,7 @@ import { FloatingObject } from "@/components/visuals/FloatingObject";
 import { HeroTitle } from "@/components/visuals/HeroTitle";
 import { Reveal } from "@/components/visuals/Reveal";
 import { ScrollToTop } from "@/components/visuals/ScrollToTop";
-import { ProjectCard } from "@/components/projects/ProjectCard";
+import { ProjectRow } from "@/components/projects/ProjectRow";
 import { ServiceCard } from "@/components/services/ServiceCard";
 import { Button } from "@/components/ui/Button";
 import { getDictionary } from "@/i18n/server";
@@ -27,24 +27,24 @@ export default async function HomePage() {
 
       <section className={styles.hero}>
         <EarthHero>
-            <div className={styles.heroInner}>
-          <HeroTitle
-            text={t.home.heroTitle}
-            accentFrom={t.home.heroAccentFrom}
-            accentClassName={styles.goldAccent}
-            mobileBreakAfter={t.home.heroBreakAfter}
-            className={styles.heroTitle}
-          />
-          <p className={text.lead}>{t.home.heroLead}</p>
-          <div className={styles.actions}>
-            <Button asChild size="lg" className={styles.glowButton}>
-              <HashLink href="/#advisor">{t.home.talkToAdvisor}</HashLink>
-            </Button>
-            <Button asChild size="lg" variant="secondary" className={styles.goldButton}>
-              <HashLink href="/#services">{t.home.browsePackages}</HashLink>
-            </Button>
-          </div>
+          <div className={styles.heroInner}>
+            <HeroTitle
+              text={t.home.heroTitle}
+              accentFrom={t.home.heroAccentFrom}
+              accentClassName={styles.goldAccent}
+              mobileBreakAfter={t.home.heroBreakAfter}
+              className={styles.heroTitle}
+            />
+            <p className={text.lead}>{t.home.heroLead}</p>
+            <div className={styles.actions}>
+              <Button asChild size="lg" variant="glow">
+                <HashLink href="/#advisor">{t.home.talkToAdvisor}</HashLink>
+              </Button>
+              <Button asChild size="lg" variant="gold">
+                <HashLink href="/#services">{t.home.browsePackages}</HashLink>
+              </Button>
             </div>
+          </div>
         </EarthHero>
       </section>
 
@@ -116,26 +116,20 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section id="projects" className={styles.section}>
+      <section id="projects" className={styles.projects}>
         <Container>
           <Reveal as="header" className={`${styles.sectionHeader} ${styles.centeredHeader}`}>
             <h2 className={text.heading}>{t.home.projectsTitle}</h2>
           </Reveal>
-
-          <ul role="list" className={styles.projectGrid}>
-            {t.home.projects.map((project, index) => (
-              <Reveal
-                key={project.name}
-                as="li"
-                from="up3d"
-                delay={index * 110}
-                className={styles.projectItem}
-              >
-                <ProjectCard project={project} />
-              </Reveal>
-            ))}
-          </ul>
         </Container>
+
+        <ul role="list">
+          {t.home.projects.map((project, index) => (
+            <li key={project.id}>
+              <ProjectRow project={project} flip={index % 2 === 1} />
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

@@ -13,8 +13,6 @@ export async function SiteHeader() {
 
   return (
     <ScrollHeader className={styles.header}>
-      {/* Two beams of light that leave the middle of the bar as the page
-          scrolls and reach the far corners when the change completes. */}
       <span className={styles.beam} aria-hidden="true" />
       <Container className={styles.inner}>
         <Link href="/" className={styles.brand}>

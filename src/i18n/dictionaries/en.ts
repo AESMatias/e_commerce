@@ -1,3 +1,5 @@
+import type { ProjectTech } from "@/types/projects";
+
 /**
  * Every visible string on the site, in English. `es.ts` must match this shape,
  * so a missing translation fails the typecheck. Placeholders like {name} are
@@ -78,7 +80,7 @@ export const en = {
     ],
     projectsTitle: "Latest projects",
     projectDetails: {
-      open: "View project",
+      open: "More about it",
       highlights: "Highlights",
       builtWith: "Built with",
       visitSite: "Visit website",
@@ -87,9 +89,10 @@ export const en = {
     },
     projects: [
       {
+        id: "stradabikes",
         name: "Strada Bikes",
         summary:
-          "A high-end bicycle and gear e-commerce store built on WooCommerce and PHP, featuring Stripe, PayPal, Mercado Pago, and mobile wallet payments.",
+          "A store for high-end bicycles, parts and gear, with six ways to pay: Stripe, PayPal, Mercado Pago, Openpay, Google Pay and Apple Pay.",
         description:
           "A live production e-commerce store for bicycles, components and cycling gear. Custom built on WooCommerce and PHP with an optimized checkout flow integrating Stripe, PayPal, Mercado Pago, Openpay, Google Pay, and Apple Pay.",
         highlights: [
@@ -99,11 +102,40 @@ export const en = {
           "Secure checkout pipeline with instant transaction validation and webhook order confirmations",
         ],
         image: "/projects/stradabikes.webp",
+        mobile: "/projects/mobile/stradabikes.webp",
         icon: "/projects/icons/stradabikes.webp",
-        tech: ["woocommerce", "php", "stripe"] as const,
+        tech: [
+          { name: "woocommerce", use: "Catalogue, cart and stock" },
+          { name: "php", use: "Custom theme and checkout" },
+          { name: "stripe", use: "Card payments" },
+        ] as ProjectTech[],
         url: "https://stradabikes.com/",
       },
       {
+        id: "uptownsalad",
+        name: "Uptown Salad",
+        summary:
+          "Online ordering for a healthy food delivery in Lima. Two brands, Uptown Salad and La Bau Café, sell from the same store.",
+        description:
+          "A restaurant in Lima, Peru that sells Uptown Salad and La Bau Café from the same store. The site was moved to new hosting and redesigned on top of the Restaurant theme by Organic Themes. The cart and the ordering were already there, so they stayed.",
+        highlights: [
+          "New design in a child theme of Restaurant, with a menu for each brand",
+          "Hosting move with the products, orders and blog kept as they were",
+          "WordPress, PHP and WooCommerce updated from much older versions",
+          "Phone, WhatsApp and the order button on the first screen on phones",
+        ],
+        image: "/projects/uptownsalad.webp",
+        mobile: "/projects/mobile/uptownsalad.webp",
+        icon: "/projects/icons/uptownsalad.webp",
+        tech: [
+          { name: "wordpress", use: "Pages, blog and admin" },
+          { name: "woocommerce", use: "Menu, cart and orders" },
+          { name: "php", use: "Child theme of Restaurant" },
+        ] as ProjectTech[],
+        url: "https://uptownsalad.com/",
+      },
+      {
+        id: "chalktex",
         name: "ChalkTeX",
         summary:
           "A study tool for STEM students: it watches a whiteboard lecture, catches the board right before it is erased and turns it into editable LaTeX and a PDF.",
@@ -117,14 +149,21 @@ export const en = {
           "Free trial with no card required, client-side AES-256-GCM encrypted backups and PayPal plans from US$2.99",
         ],
         image: "/projects/chalktex.webp",
+        mobile: "/projects/mobile/chalktex.webp",
         icon: "/projects/icons/chalktex.svg",
-        tech: ["next", "python", "postgres", "openai"] as const,
+        tech: [
+          { name: "next", use: "Web app" },
+          { name: "python", use: "Board capture and LaTeX build" },
+          { name: "postgres", use: "Accounts and notes" },
+          { name: "openai", use: "Reads the maths on the board" },
+        ] as ProjectTech[],
         url: "https://chalktex.barespec.com/",
       },
       {
+        id: "farotrend",
         name: "FaroTrend",
         summary:
-          "A digital culture, gaming, and technical guide portal powered by continuous data scraping and AI synthesis models.",
+          "Gaming and tech culture: news, game guides and step-by-step fixes for PC and console errors, updated around the clock.",
         description:
           "A live production digital culture and gaming portal. It features a continuous data-scraping pipeline monitoring industry sources, a fast PostgreSQL database architecture, and AI models that synthesize and verify step-by-step troubleshooting guides for PC and console errors.",
         highlights: [
@@ -134,14 +173,21 @@ export const en = {
           "Next.js frontend with multilingual routing, dynamic SEO metadata, and rapid page loads",
         ],
         image: "/projects/farotrend.webp",
+        mobile: "/projects/mobile/farotrend.webp",
         icon: "/projects/icons/farotrend.webp",
-        tech: ["next", "postgres", "python", "openai"] as const,
+        tech: [
+          { name: "next", use: "Multilingual site" },
+          { name: "postgres", use: "Articles and guides" },
+          { name: "python", use: "Collects news and patch notes" },
+          { name: "openai", use: "Drafts and summaries" },
+        ] as ProjectTech[],
         url: "https://farotrend.com/",
       },
       {
+        id: "extracta",
         name: "Extracta",
         summary:
-          "An AI document-extraction SaaS: upload PDFs, images or XML e-invoices and get clean data, charts and Excel, CSV or JSON exports.",
+          "Upload PDFs, photos or XML e-invoices and get clean data back, with charts and exports to Excel, CSV or JSON.",
         description:
           "A complete product, designed, built and running in production: accounts with Google sign-in, per-page plans with PayPal, an admin panel, and a queue that reads each document with Gemini and checks the result against a strict schema before anyone sees it.",
         highlights: [
@@ -152,12 +198,19 @@ export const en = {
           "Flask, Celery and Redis in Docker on a 2 GB server, deployed from GitHub on every push with automatic rollback",
         ],
         image: "/projects/extracta.webp",
+        mobile: "/projects/mobile/extracta.webp",
         icon: "/projects/icons/extracta.svg",
-        tech: ["next", "python", "postgres", "openai"] as const,
+        tech: [
+          { name: "next", use: "App and admin panel" },
+          { name: "python", use: "API and document queue" },
+          { name: "postgres", use: "Accounts and results" },
+          { name: "openai", use: "Reads each document" },
+        ] as ProjectTech[],
         url: "https://pdf.rapidmov.online",
         repo: "https://github.com/AESMatias/Extracta",
       },
       {
+        id: "opticompras",
         name: "OptiCompras",
         summary:
           "A grocery price comparator for Chile: build your shopping list and it tells you which nearby supermarket sells it cheapest.",
@@ -171,11 +224,16 @@ export const en = {
           "Barcode scanner in the browser, price history and over 1,000 stores filtered by commune",
         ],
         image: "/projects/opticompras.webp",
+        mobile: "/projects/mobile/opticompras.webp",
         icon: "/projects/icons/opticompras.svg",
-        tech: ["astro", "chart"] as const,
+        tech: [
+          { name: "astro", use: "Fast pages for every product" },
+          { name: "chart", use: "Price history and comparisons" },
+        ] as ProjectTech[],
         url: "https://compras.rapidmov.online",
       },
       {
+        id: "aqp",
         name: "AQP Engine",
         summary:
           "A Rust proxy for PostgreSQL that answers dashboard aggregates in milliseconds from a live in-memory sample, with an honest error margin.",
@@ -190,10 +248,14 @@ export const en = {
         ],
         image: "/projects/aqp-architecture.webp",
         imageKind: "diagram" as const,
-        tech: ["rust", "postgres"] as const,
+        tech: [
+          { name: "rust", use: "Proxy and sampling engine" },
+          { name: "postgres", use: "Protocol and source data" },
+        ] as ProjectTech[],
         repo: "https://github.com/AESMatias/AQP-Engine",
       },
       {
+        id: "barespec",
         name: "BareSpec",
         summary:
           "VPS sizing calculators and self-hosting guides: know the exact RAM, vCPU and disk a stack needs before you pay for a server.",
@@ -206,14 +268,19 @@ export const en = {
           "Next.js site in English and Spanish, with a quick-jump search and dark mode",
         ],
         image: "/projects/barespec.webp",
+        mobile: "/projects/mobile/barespec.webp",
         icon: "/projects/icons/barespec.svg",
-        tech: ["next", "chart"] as const,
+        tech: [
+          { name: "next", use: "Site in two languages" },
+          { name: "chart", use: "Sizing calculators" },
+        ] as ProjectTech[],
         url: "https://barespec.com/en",
       },
       {
+        id: "video-fetcher",
         name: "Popular Video Fetcher",
         summary:
-          "Trending YouTube videos collected every day, each with a new description written by AI.",
+          "Trending YouTube videos collected every day, each one with its own page and a new description.",
         description:
           "A fast, search-friendly site in Astro and React. Every morning a scheduled job pulls the most popular videos from the YouTube Data API, has an AI model rewrite each description, and publishes a page per video.",
         highlights: [
@@ -223,8 +290,14 @@ export const en = {
           "Responsive CSS grid of video cards",
         ],
         image: "/projects/video-fetcher.webp",
+        mobile: "/projects/mobile/video-fetcher.webp",
         icon: "/projects/icons/video-fetcher.webp",
-        tech: ["astro", "react", "python", "openai"] as const,
+        tech: [
+          { name: "astro", use: "One page per video" },
+          { name: "react", use: "Video cards" },
+          { name: "python", use: "Daily job with the YouTube API" },
+          { name: "openai", use: "Rewrites the descriptions" },
+        ] as ProjectTech[],
         url: "https://videos.rapidmov.online",
         repo: "https://github.com/AESMatias/Youtube-Popular-Video-Fetcher",
       },

@@ -23,6 +23,9 @@
     --color-border-strong: #b3bdd0;
     --color-overlay: rgb(16 20 30 / 45%);
 
+    /* Projects and footer, in both themes */
+    --color-night: #071029;
+
     /* Colors — text */
     --color-text: #0d1220;
     --color-text-muted: #465069;

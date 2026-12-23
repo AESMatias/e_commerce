@@ -307,9 +307,10 @@ export function createEarthScene(stage: HTMLElement, canvas: HTMLCanvasElement, 
     globeStale = true;
 
     // Keep the horizon below the buttons
-    baseRadius = clamp(width * 0.385, 235, 860);
     const gap = clamp(height * 0.085, 46, 104);
     horizon = Math.max(height * 0.56, options.contentBottom() + gap);
+    // On tall windows it follows the height, so the globe still runs off the bottom
+    baseRadius = clamp(Math.max(width * 0.385, (height - horizon) * 0.6), 235, 860);
   };
 
   const begin = (current: NonNullable<ReturnType<typeof compile>>, shape: { vao: WebGLVertexArrayObject }) => {

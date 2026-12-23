@@ -10,17 +10,11 @@
   --color-border-strong: rgb(255 255 255 / 30%);
   --color-surface-raised: rgb(255 255 255 / 8%);
 
-  /* Top fade into the page */
-  --page: var(--color-bg);
-  --glow: var(--color-bg);
-
   position: relative;
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
-
-  /* Capped, tall windows only got more empty sky. */
-  min-height: min(100svh, 64rem);
+  min-height: 100svh;
   background:
     radial-gradient(60% 45% at 18% 30%, rgb(76 29 149 / 22%) 0%, transparent 70%),
     radial-gradient(55% 40% at 84% 18%, rgb(14 116 144 / 18%) 0%, transparent 70%),
@@ -31,31 +25,11 @@
 
 /* Daytime sky for the light theme: a lighter, bluer space. */
 :global(html[data-theme="light"]) .stage {
-  --glow: #9dbcf5;
-
   background:
     radial-gradient(55% 42% at 16% 34%, rgb(99 102 241 / 24%) 0%, transparent 70%),
     radial-gradient(50% 38% at 86% 24%, rgb(56 189 248 / 16%) 0%, transparent 70%),
     radial-gradient(120% 70% at 50% 100%, #2a5bc7 0%, transparent 62%),
     #0c1f4d;
-}
-
-/* Not a mask on the stage: that is slow over a canvas that keeps redrawing. */
-.dawn {
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--header-height) + 5rem);
-  background: linear-gradient(
-    to bottom,
-    var(--page) 0,
-    var(--page) var(--header-space),
-    color-mix(in srgb, var(--page) 55%, var(--glow)) calc(var(--header-height) - 1.25rem),
-    color-mix(in srgb, var(--glow) 72%, transparent) calc(var(--header-height) + 0.5rem),
-    color-mix(in srgb, var(--glow) 36%, transparent) calc(var(--header-height) + 2rem),
-    color-mix(in srgb, var(--glow) 11%, transparent) calc(var(--header-height) + 3.6rem),
-    transparent 100%
-  );
-  pointer-events: none;
 }
 
 .scene {

@@ -116,7 +116,6 @@ export function EarthHero({ children, className }: { children: ReactNode; classN
       <div ref={holderRef} className={styles.scene} aria-hidden="true" />
       <div className={styles.bloomCore} aria-hidden="true" />
       <div className={styles.bloomRing} aria-hidden="true" />
-      <div className={styles.dawn} aria-hidden="true" />
       <div ref={contentRef} className={styles.content}>
         {children}
       </div>

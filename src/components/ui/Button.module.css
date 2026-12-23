@@ -81,3 +81,86 @@
 .paypal:hover {
   background-color: #f2ba36;
 }
+
+/* The two main calls to action. The hover wipe is a second background layer
+   that slides over the gradient. */
+.glow {
+  --wipe-from: #2958cc;
+  --wipe-to: #7ea8ff;
+  --wipe-fg: #fff;
+  --wipe-border: #7ea8ff;
+
+  background-image:
+    linear-gradient(118deg, var(--wipe-from) 0 16%, var(--wipe-to) 49.4%, rgb(255 255 255 / 0%) 50%),
+    linear-gradient(180deg, #4d82ff 0%, var(--color-accent) 100%);
+  background-repeat: no-repeat;
+
+  /* Covers the border too */
+  background-origin: border-box;
+  background-size: 260% 100%, auto;
+  background-position: 100% 0, 0 0;
+  color: #fff;
+  font-weight: var(--weight-semibold);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    0 8px 26px -6px rgb(47 107 255 / 70%);
+  transition:
+    filter var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-position 280ms var(--ease-wipe),
+    border-color var(--duration-fast) var(--ease-out),
+    scale var(--duration-base) var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.glow:hover {
+  scale: 1.04;
+  background-position: 0 0, 0 0;
+  border-color: var(--wipe-border);
+  color: var(--wipe-fg);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 40%),
+    0 10px 32px -6px rgb(47 107 255 / 85%);
+}
+
+.gold {
+  --wipe-from: #fddb86;
+  --wipe-to: #fff6dd;
+  --wipe-fg: #3b2605;
+  --wipe-border: #fff0c4;
+
+  border-color: rgb(254 243 199 / 60%);
+  background-image:
+    linear-gradient(118deg, var(--wipe-from) 0 16%, var(--wipe-to) 49.4%, rgb(255 255 255 / 0%) 50%),
+    linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #d97706 100%);
+  background-repeat: no-repeat;
+
+  /* Covers the border too */
+  background-origin: border-box;
+  background-size: 260% 100%, auto;
+  background-position: 100% 0, 0 0;
+  color: #3b2605;
+  font-weight: var(--weight-semibold);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 55%),
+    0 8px 24px -8px rgb(251 191 36 / 55%);
+  transition:
+    filter var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-position 280ms var(--ease-wipe),
+    border-color var(--duration-fast) var(--ease-out),
+    scale var(--duration-base) var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.gold:hover {
+  scale: 1.04;
+  background-position: 0 0, 0 0;
+  border-color: var(--wipe-border);
+  color: var(--wipe-fg);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 60%),
+    0 10px 30px -8px rgb(251 191 36 / 75%);
+}

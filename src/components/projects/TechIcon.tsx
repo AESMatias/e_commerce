@@ -1,6 +1,5 @@
 import type { TechName } from "@/types/projects";
 
-/** The name shown under the mark while the pointer is on it. */
 export const techLabels: Record<TechName, string> = {
   next: "Next.js",
   react: "React",
@@ -8,11 +7,12 @@ export const techLabels: Record<TechName, string> = {
   python: "Python",
   postgres: "PostgreSQL",
   whatsapp: "WhatsApp",
-  openai: "AI model",
+  openai: "LLM",
   shopify: "Storefront",
-  chart: "Dashboard",
+  chart: "Dashboards",
   astro: "Astro",
   rust: "Rust",
+  wordpress: "WordPress",
   woocommerce: "WooCommerce",
   php: "PHP",
 };
@@ -95,6 +95,13 @@ const glyphs: Record<TechName, React.ReactNode> = {
       <path d="M8.6 15.2 11.2 4.6c.2-.8 1.4-.8 1.6 0l2.6 10.6" />
       <path d="M8.6 15.2c1 .8 2.2 1.2 3.4 1.2s2.4-.4 3.4-1.2" />
       <path d="M10.2 18.4c.4 1.4 1 2.4 1.8 3 .8-.6 1.4-1.6 1.8-3" />
+    </>
+  ),
+  wordpress: (
+    <>
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M6.4 8.8l3.2 8.4L12 10.8l2.4 6.4 3.2-8.4" />
+      <path d="M5.4 8.8h2.4M16.2 8.8h2.4" />
     </>
   ),
   woocommerce: (

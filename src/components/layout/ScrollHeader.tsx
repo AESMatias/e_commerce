@@ -13,9 +13,6 @@ const TRAVEL_SCREENS = 0.32;
 const TRAVEL_MIN = 160;
 const TRAVEL_MAX = 320;
 
-/** The text turns white from here on. */
-const LIGHT_TEXT_AT = 0.2;
-
 const FOLLOW_RATE = 13;
 
 /**
@@ -53,8 +50,6 @@ export function ScrollHeader({ className, children }: { className?: string; chil
       current = arrived ? target : next;
       last = arrived ? 0 : now;
       header.style.setProperty("--bar-p", current.toFixed(4));
-      const scrolled = String(current > LIGHT_TEXT_AT);
-      if (header.dataset.scrolled !== scrolled) header.dataset.scrolled = scrolled;
       frame = arrived ? 0 : window.requestAnimationFrame(step);
     };
 

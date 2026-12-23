@@ -67,94 +67,6 @@
   }
 }
 
-/* The advisor button keeps the brand blue, lifted a little with a lighter
-   top and a blue glow so it holds its own beside the gold one. */
-/* The wipe rides as a second background layer over the button's own
-   gradient; see ServiceDetailsDialog for how the layer is built. */
-.glowButton:is(a, button) {
-  --wipe-from: #2958cc;
-  --wipe-to: #7ea8ff;
-  --wipe-fg: #fff;
-  --wipe-border: #7ea8ff;
-
-  background-image:
-    linear-gradient(118deg, var(--wipe-from) 0 16%, var(--wipe-to) 49.4%, rgb(255 255 255 / 0) 50%),
-    linear-gradient(180deg, #4d82ff 0%, var(--color-accent) 100%);
-  background-repeat: no-repeat;
-
-  /* Without this the layers stop at the padding box, leaving the 1px border
-     strip unpainted along the top and right edges. */
-  background-origin: border-box;
-  background-size: 260% 100%, auto;
-  background-position: 100% 0, 0 0;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 35%),
-    0 8px 26px -6px rgb(47 107 255 / 70%);
-  transition:
-    filter var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out),
-    background-position 280ms var(--ease-wipe),
-    border-color var(--duration-fast) var(--ease-out),
-    scale var(--duration-base) var(--ease-out),
-    color 160ms var(--ease-out);
-}
-
-.glowButton:is(a, button):hover {
-  scale: 1.04;
-  background-position: 0 0, 0 0;
-  border-color: var(--wipe-border);
-  color: var(--wipe-fg);
-  filter: brightness(1.08);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 40%),
-    0 10px 32px -6px rgb(47 107 255 / 85%);
-}
-
-/* The hero's packages button in gold: it stands out against the night sky
-   and echoes the robot's lit antenna. The element selector outranks
-   Button's own colours whatever the stylesheet order. */
-.goldButton:is(a, button) {
-  --wipe-from: #fddb86;
-  --wipe-to: #fff6dd;
-  --wipe-fg: #3b2605;
-  --wipe-border: #fff0c4;
-
-  border-color: rgb(254 243 199 / 60%);
-  background-image:
-    linear-gradient(118deg, var(--wipe-from) 0 16%, var(--wipe-to) 49.4%, rgb(255 255 255 / 0) 50%),
-    linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #d97706 100%);
-  background-repeat: no-repeat;
-
-  /* Without this the layers stop at the padding box, leaving the 1px border
-     strip unpainted along the top and right edges. */
-  background-origin: border-box;
-  background-size: 260% 100%, auto;
-  background-position: 100% 0, 0 0;
-  color: #3b2605;
-  font-weight: var(--weight-semibold);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 55%),
-    0 8px 24px -8px rgb(251 191 36 / 55%);
-  transition:
-    filter var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out),
-    background-position 280ms var(--ease-wipe),
-    border-color var(--duration-fast) var(--ease-out),
-    scale var(--duration-base) var(--ease-out),
-    color 160ms var(--ease-out);
-}
-
-.goldButton:is(a, button):hover {
-  scale: 1.04;
-  background-position: 0 0, 0 0;
-  border-color: var(--wipe-border);
-  color: var(--wipe-fg);
-  filter: brightness(1.06);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 60%),
-    0 10px 30px -8px rgb(251 191 36 / 75%);
-}
-
 /* The buttons fall in from above, overshoot, and settle. */
 .actions > * {
   transform-origin: 50% 0;
@@ -195,7 +107,7 @@
 
 .section,
 .sectionAlt {
-  --section-space: clamp(2.5rem, 4.5vw, 3.75rem);
+  --section-space: clamp(3.25rem, 6.5vw, 6.5rem);
 
   position: relative;
 }
@@ -204,20 +116,13 @@
   padding-block: var(--section-space);
 }
 
-/*
- * The raised sections are slabs whose top and bottom edges are cut on a
- * gentle slant, in two steps: a fainter plate behind, and the main
- * translucent fill one step in from it. The slant is the whole drop across
- * the page width, so it stays a tilt rather than a diagonal.
- *
- * Both plates are pseudo-elements rather than the section's own background,
- * because only an element can be clipped to that shape. The section's real
- * children are lifted above them below.
- */
+/* Slanted sections: a faint plate behind and the main one a step in.
+   --slant is the drop across the page width. */
 .sectionAlt {
   --slant: clamp(2rem, 4.4vw, 4.25rem);
 
-  padding-block: calc(var(--section-space) + var(--slant));
+  /* The front plate starts up to two slants in */
+  padding-block: calc(var(--section-space) + var(--slant) * 2);
 }
 
 .sectionAlt::before,
@@ -227,7 +132,7 @@
   inset: 0;
 }
 
-/* Back plate: one step out, fainter, with a hint of the brand blue. */
+/* Back plate */
 .sectionAlt::before {
   background-color: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
   opacity: 0.35;
@@ -239,8 +144,7 @@
   );
 }
 
-/* Front plate: a translucent fill, so the Earth still shows through. No
-   backdrop blur, it was slow on phones. */
+/* Front plate. No backdrop blur, it was slow on phones. */
 .sectionAlt::after {
   background-color: color-mix(in srgb, var(--color-surface) 72%, transparent);
   clip-path: polygon(
@@ -251,7 +155,6 @@
   );
 }
 
-/* Content sits above both plates; the plates keep the default paint order. */
 .sectionAlt > * {
   position: relative;
   z-index: 1;
@@ -262,7 +165,7 @@
   flex-direction: column;
   gap: var(--space-3);
   max-width: 40rem;
-  margin-bottom: var(--space-8);
+  margin-bottom: clamp(var(--space-8), 3.5vw, var(--space-12));
 }
 
 /* Centred on the page, with the intro centred under the title. */
@@ -273,8 +176,7 @@
   text-align: center;
 }
 
-/* A section title and intro with its object (robot, parcel) to the right,
-   centred on them and in the space left over, on every screen size. */
+/* Title and intro, with the robot or the parcel beside them */
 .artHeader {
   display: flex;
   flex-direction: row-reverse;
@@ -290,11 +192,7 @@
   max-width: 40rem;
 }
 
-/* On the light theme the muted grey nearly disappears over the pale Earth
-   behind these sections, so their intros take a darker tone and a touch more
-   weight — still clearly below the heading, just legible. This is scoped to
-   the section intros: the hero's own intro sits on the night sky and is left
-   exactly as it was. */
+/* The muted grey is too light over the pale Earth */
 :global(html[data-theme="light"]) .artIntro p {
   color: #33405c;
   font-weight: 450;
@@ -324,6 +222,19 @@
 @media (width >= 60rem) {
   .advisorLayout {
     grid-template-columns: 1fr 1.43fr;
+  }
+
+  /* The robot goes under the text, facing the chat */
+  .advisorLayout .artHeader {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .advisorLayout .artObject {
+    --object-size: clamp(13rem, 19vw, 17rem);
+
+    margin-block: -1rem -2rem;
   }
 }
 
@@ -413,29 +324,31 @@
   text-wrap: pretty;
 }
 
-/* Latest projects */
+/* Latest projects: a night plate, slanted on top, that runs into the footer */
+.projects {
+  --slant: clamp(2rem, 4.4vw, 4.25rem);
+  --color-text: #fff;
 
-/* Same reasoning as the steps: projects have no good two-column shape, so
-   below the desktop width they stack one under the other. On desktop they go
-   three per row, and an incomplete last row is centred. */
-.projectGrid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-4);
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(var(--slant) * 2 + clamp(2.5rem, 5vw, 5rem));
+  color: var(--color-text);
 }
 
-.projectItem {
-  display: flex;
-  width: 100%;
+.projects::before,
+.projects::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-night);
+  clip-path: polygon(0 calc(var(--slant) * 2), 100% var(--slant), 100% 100%, 0 100%);
+  content: "";
 }
 
-@media (width >= 64rem) {
-  .projectItem {
-    width: calc((100% - 2 * var(--space-4)) / 3);
-  }
-}
-
-.projectItem > * {
-  flex: 1;
+.projects::before {
+  bottom: auto;
+  height: calc(var(--slant) * 3);
+  background-color: var(--color-accent);
+  opacity: 0.35;
+  clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
 }

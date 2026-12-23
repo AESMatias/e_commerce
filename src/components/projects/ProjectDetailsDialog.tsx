@@ -128,9 +128,9 @@ export function ProjectDetailsDialog({ project }: { project: Project }) {
         <h3 className={styles.subheading}>{labels.builtWith}</h3>
         <ul role="list" className={styles.tech}>
           {project.tech.map((tech) => (
-            <li key={tech} className={styles.techItem} data-tech={tech}>
-              <TechIcon name={tech} size={16} />
-              {techLabels[tech]}
+            <li key={tech.name} className={styles.techItem} data-tech={tech.name}>
+              <TechIcon name={tech.name} size={16} />
+              {techLabels[tech.name]}
             </li>
           ))}
         </ul>

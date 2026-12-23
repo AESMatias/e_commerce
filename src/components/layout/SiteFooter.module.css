@@ -1,10 +1,4 @@
-/*
- * The footer wears the header bar's gradient, so the page is framed by the
- * same blue band top and bottom: bright at the edges, deep in the middle,
- * with a soft light rising from below and a lit top edge. It joins the page
- * with rounded top corners. It is dark in both themes, so it sets its own
- * light text colours for everything inside, social links included.
- */
+/* The Earth at night, seen from orbit. Dark in both themes. */
 .footer {
   --color-text: #fff;
   --color-text-muted: rgb(255 255 255 / 90%);
@@ -13,83 +7,164 @@
   --color-surface: rgb(15 23 42 / 92%);
   --color-accent: #93c5fd;
   --color-accent-text: #bfdbfe;
-
-  /* The header bar's blues (see SiteHeader.module.css). */
-  --bar-end: #3f74cf;
-  --bar-mid: #2a55a5;
-  --bar-core: #1c3f83;
+  --earth-width: max(100vw, 68rem);
 
   position: relative;
   overflow: hidden;
   isolation: isolate;
-
-  /* Pulled up over the last section by its own corner radius, so the space
-     beside the rounded corners shows that section, not the page behind. */
-  /* Still tucked under the page's last rounded corners, but sitting a little
-     lower than the tuck alone would put it, so the page has room to breathe
-     before the band starts. */
-  margin-top: calc(var(--space-2) - var(--radius-lg));
-  padding-block: var(--space-10);
-  border-top: 1px solid rgb(255 255 255 / 30%);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background:
-    radial-gradient(60% 140% at 50% 130%, rgb(103 232 249 / 22%) 0%, transparent 70%),
-    radial-gradient(45% 120% at 50% -30%, rgb(255 255 255 / 12%) 0%, transparent 70%),
-    linear-gradient(
-      90deg,
-      var(--bar-end) 0%,
-      var(--bar-mid) 10%,
-      var(--bar-core) 24%,
-      var(--bar-core) 76%,
-      var(--bar-mid) 90%,
-      var(--bar-end) 100%
-    );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 18%),
-    0 -16px 40px -24px rgb(6 21 58 / 45%);
+  padding-block: var(--space-12) clamp(16.5rem, 23vw, 28rem);
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(1px 1px at 47px 91px, #fff 50%, transparent),
+    radial-gradient(1.4px 1.4px at 211px 37px, #bfdbfe 50%, transparent),
+    radial-gradient(1px 1px at 389px 163px, rgb(255 255 255 / 80%) 50%, transparent),
+    radial-gradient(1.4px 1.4px at 303px 117px, #fef3c7 50%, transparent),
+    radial-gradient(1px 1px at 127px 183px, rgb(255 255 255 / 70%) 50%, transparent);
+  background-size: 413px 229px;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
 }
 
-/* A fine film grain over the blue, so the band reads as a material rather
-   than a flat fill. It sits under the content thanks to the isolation above. */
-.footer::before {
-  content: "";
+/* 2400 x 620, the horizon is 150px from its top */
+.earth {
   position: absolute;
-  inset: 0;
+  bottom: 0;
+  left: 50%;
   z-index: -1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px;
-  mix-blend-mode: soft-light;
-  opacity: 0.55;
-  pointer-events: none;
+  width: var(--earth-width);
+  height: auto;
+  max-width: none;
+  translate: -50% 0;
 }
 
-/*
- * A worn bottom edge, like the foot of an old leather cover: the last few
- * pixels lighten in soft, uneven patches and fade out going up, with no
- * hard line anywhere.
- */
-.footer::after {
-  content: "";
+/* The sunrise breathes a little. It sits where the picture has it. */
+.sunrise {
   position: absolute;
-  inset: auto 0 0;
-  height: 12px;
-  pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.16' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.91 0 0 0 0 1 0 0 0 1.5 -0.5'/%3E%3CfeGaussianBlur stdDeviation='0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23w%29'/%3E%3C/svg%3E") left bottom / 240px 240px,
-    linear-gradient(to top, rgb(207 224 255 / 14%), transparent);
-  mask-image: linear-gradient(to top, #000, rgb(0 0 0 / 45%) 40%, transparent);
-  opacity: 0.4;
+  bottom: calc(var(--earth-width) * 0.1825);
+  left: calc(50% + var(--earth-width) * 0.1246);
+  z-index: -1;
+  width: clamp(9rem, 16vw, 18rem);
+  aspect-ratio: 1;
+  background-image:
+    linear-gradient(90deg, transparent, rgb(255 236 200 / 85%), transparent),
+    radial-gradient(closest-side, rgb(255 232 190 / 70%), rgb(160 200 255 / 20%) 38%, transparent);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 1.5px, 100% 100%;
+  translate: -50% 50%;
+  rotate: 11.5deg;
+  animation: sunrise 7s ease-in-out infinite alternate;
 }
 
-:global(html[data-theme="dark"]) .footer {
-  --bar-end: #21509f;
-  --bar-mid: #143172;
-  --bar-core: #0d2151;
+/* Stars that only show while they flare up in a cross */
+.flare {
+  --size: 2.6rem;
 
-  border-top-color: rgb(147 197 253 / 25%);
+  position: absolute;
+  z-index: -1;
+  width: var(--size);
+  height: var(--size);
+  background-image:
+    radial-gradient(closest-side, #fff 6%, rgb(191 219 254 / 45%) 14%, transparent 42%),
+    linear-gradient(90deg, transparent 4%, rgb(219 234 254 / 90%) 50%, transparent 96%),
+    linear-gradient(transparent 4%, rgb(219 234 254 / 90%) 50%, transparent 96%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%, 100% 1.25px, 1.25px 100%;
+  opacity: 0;
+  animation: flare 9s ease-in-out infinite;
+}
+
+.flare:nth-of-type(1) {
+  top: 14%;
+  left: 7%;
+}
+
+.flare:nth-of-type(2) {
+  --size: 1.8rem;
+
+  top: 41%;
+  left: 21%;
+  animation-delay: 3.4s;
+}
+
+.flare:nth-of-type(3) {
+  --size: 2rem;
+
+  top: 34%;
+  left: 44%;
+  animation-delay: 6.1s;
+}
+
+.flare:nth-of-type(4) {
+  --size: 3.2rem;
+
+  top: 30%;
+  left: 87%;
+  animation-delay: 1.7s;
+}
+
+.flare:nth-of-type(5) {
+  --size: 1.7rem;
+
+  top: 8%;
+  left: 72%;
+  animation-delay: 4.9s;
+}
+
+.flare:nth-of-type(6) {
+  --size: 2.2rem;
+
+  top: 58%;
+  left: 95%;
+  animation-delay: 7.6s;
+}
+
+@keyframes flare {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-20deg);
+  }
+
+  7% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  11% {
+    opacity: 0.75;
+    transform: scale(0.86) rotate(0deg);
+  }
+
+  20% {
+    opacity: 0;
+    transform: scale(0.3) rotate(12deg);
+  }
+}
+
+@keyframes sunrise {
+  from {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sunrise {
+    animation: none;
+  }
+
+  .flare {
+    animation: none;
+    opacity: 0.6;
+  }
 }
 
 .inner {

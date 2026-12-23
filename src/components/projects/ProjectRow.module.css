@@ -1,0 +1,254 @@
+.row {
+  --color-text-muted: rgb(226 232 240 / 82%);
+  --tone: var(--color-night);
+  --glow: rgb(47 107 255 / 26%);
+  --edge: var(--container-gutter);
+
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-top: 1px solid rgb(158 188 255 / 32%);
+}
+
+.shot {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 92cqw;
+}
+
+.picture {
+  object-fit: cover;
+  object-position: top;
+}
+
+.diagram {
+  object-fit: contain;
+  object-position: top;
+}
+
+.fade {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 92.5cqw;
+  background-image: linear-gradient(to top, var(--tone) 4%, color-mix(in srgb, var(--tone) 70%, transparent) 24%, transparent 58%);
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  padding: 82cqw var(--edge) 2.25rem;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.phone {
+  position: absolute;
+  top: 15cqw;
+  right: 6cqw;
+  width: 33cqw;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: clamp(1.6rem, 2.7cqw, 2.5rem);
+}
+
+.icon {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 24%;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 18%);
+}
+
+.summary {
+  color: var(--color-text-muted);
+  font-size: clamp(1rem, 1.25cqw, 1.15rem);
+  text-wrap: pretty;
+}
+
+/* Technologies, with the buttons at their right */
+.foot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.tech {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.techItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.techMark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 11px;
+  background-image: linear-gradient(rgb(255 255 255 / 16%), rgb(255 255 255 / 5%));
+}
+
+.techText {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.techText strong {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.techText span {
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Wide: text on one side, screenshot on the other */
+@container (width >= 62rem) {
+  .shot,
+  .fade {
+    inset: 0 0 0 auto;
+    width: 60cqw;
+    height: auto;
+  }
+
+  .fade {
+    width: 100%;
+    background-image:
+      radial-gradient(42% 70% at 0% 100%, var(--glow), transparent),
+      linear-gradient(to right, var(--tone) 40%, color-mix(in srgb, var(--tone) 78%, transparent) 47%, transparent 62%);
+  }
+
+  .diagram {
+    padding: 1.5rem;
+    object-position: center;
+  }
+
+  .inner {
+    grid-template-columns: min(37cqw, 38rem);
+    align-items: center;
+    min-height: clamp(34rem, 52cqw, 58rem);
+    padding: 3.5rem 0 3.5rem 4cqw;
+  }
+
+  .text {
+    gap: var(--space-6);
+  }
+
+  .foot {
+    gap: var(--space-6);
+  }
+
+  .phone {
+    top: auto;
+    right: 4cqw;
+    bottom: 50%;
+    width: min(18.5cqw, 23rem);
+    translate: 0 50%;
+  }
+
+  .row[data-flip] .shot {
+    inset: 0 auto 0 0;
+  }
+
+  .row[data-flip] .fade {
+    background-image:
+      radial-gradient(42% 70% at 100% 100%, var(--glow), transparent),
+      linear-gradient(to left, var(--tone) 40%, color-mix(in srgb, var(--tone) 78%, transparent) 47%, transparent 62%);
+  }
+
+  .row[data-flip] .inner {
+    justify-content: end;
+    padding: 3.5rem 4cqw 3.5rem 0;
+  }
+
+  .row[data-flip] .phone {
+    right: 44cqw;
+  }
+}
+
+/* --bar is the phone's status bar */
+.row[data-project="stradabikes"] {
+  --glow: rgb(214 40 32 / 24%);
+  --bar: #fff;
+}
+
+.row[data-project="uptownsalad"] {
+  --glow: rgb(104 168 62 / 30%);
+  --bar: #2f5219;
+  --bar-ink: #fff;
+}
+
+.row[data-project="chalktex"] {
+  --glow: rgb(45 212 235 / 20%);
+  --bar: #0a1226;
+  --bar-ink: #fff;
+}
+
+.row[data-project="farotrend"] {
+  --glow: rgb(236 72 153 / 24%);
+  --bar: #090d16;
+  --bar-ink: #fff;
+}
+
+.row[data-project="extracta"] {
+  --glow: rgb(20 184 166 / 28%);
+  --bar: #fff;
+}
+
+.row[data-project="opticompras"] {
+  --glow: rgb(250 204 21 / 16%);
+  --bar: #14254c;
+  --bar-ink: #fff;
+}
+
+.row[data-project="aqp"] {
+  --tone: #0d1116; /* the diagram's own background */
+  --glow: rgb(240 163 107 / 20%);
+}
+
+.row[data-project="barespec"] {
+  --glow: rgb(245 158 11 / 20%);
+  --bar: #f7f4ee;
+}
+
+.row[data-project="video-fetcher"] {
+  --glow: rgb(239 68 68 / 24%);
+  --bar: #120e11;
+  --bar-ink: #fff;
+}
+
+.techMark[data-tech="react"] { color: #61dafb; }
+.techMark[data-tech="stripe"] { color: #a5a0ff; }
+.techMark[data-tech="python"] { color: #ffd43b; }
+.techMark[data-tech="postgres"] { color: #7cb6e8; }
+.techMark[data-tech="openai"] { color: #4ade80; }
+.techMark[data-tech="chart"] { color: #93c5fd; }
+.techMark[data-tech="astro"] { color: #ff7a3d; }
+.techMark[data-tech="rust"] { color: #f0a36b; }
+.techMark[data-tech="wordpress"] { color: #5fb4dc; }
+.techMark[data-tech="woocommerce"] { color: #c493bd; }
+.techMark[data-tech="php"] { color: #a3acd8; }
