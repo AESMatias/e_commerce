@@ -17,6 +17,9 @@ export const es: Dictionary = {
     themeToggleTitle: "Cambiar tema",
   },
   footer: {
+    tagline: "Paquetes de software con alcance fijo y precio claro",
+    siteNav: "Sitio",
+    projects: "Proyectos",
     rights: "Todos los derechos reservados.",
     builtBy: "Hecho por",
     imagery: "Imágenes de la Tierra: NASA",

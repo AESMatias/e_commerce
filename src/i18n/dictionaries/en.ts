@@ -23,6 +23,9 @@ export const en = {
     themeToggleTitle: "Switch theme",
   },
   footer: {
+    tagline: "Software packages with fixed scope and a clear price",
+    siteNav: "Site",
+    projects: "Projects",
     rights: "All rights reserved.",
     builtBy: "Built by",
     imagery: "Earth imagery: NASA",

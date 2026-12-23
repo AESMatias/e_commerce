@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { GitHubLink } from "@/components/layout/GitHubLink";
 import { HashLink } from "@/components/layout/HashLink";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ScrollHeader } from "@/components/layout/ScrollHeader";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { siteConfig } from "@/config/site";
@@ -9,24 +10,24 @@ import { getDictionary } from "@/i18n/server";
 import styles from "./SiteHeader.module.css";
 
 export async function SiteHeader() {
-  const { t } = await getDictionary();
+  const { locale, t } = await getDictionary();
 
   return (
     <ScrollHeader className={styles.header}>
       <span className={styles.beam} aria-hidden="true" />
       <Container className={styles.inner}>
-        <Link href="/" className={styles.brand}>
-          <span className={styles.logoTrack} aria-hidden="true">
-            <span className={styles.logoMark}>{"</>"}</span>
-          </span>
-          <span className={styles.brandName}>
-            Whole<span className={styles.brandAccent}>heartedly</span>
-          </span>
-        </Link>
+        <div className={styles.lead}>
+          <Link href="/" className={styles.brand}>
+            <span className={styles.logoTrack} aria-hidden="true">
+              <span className={styles.logoMark}>{"</>"}</span>
+            </span>
+            <span className={styles.brandName}>
+              Whole<span className={styles.brandAccent}>heartedly</span>
+            </span>
+          </Link>
 
-        <span className={styles.byline}>
           <GitHubLink username={siteConfig.author} byLabel={t.header.by} />
-        </span>
+        </div>
 
         <nav aria-label={t.header.mainNav} className={styles.nav}>
           <HashLink href="/#advisor" className={styles.navLink}>
@@ -41,7 +42,9 @@ export async function SiteHeader() {
         </nav>
 
         <div className={styles.actions}>
-          <span className={styles.divider} aria-hidden="true" />
+          <span className={styles.language}>
+            <LanguageSwitcher current={locale} label={t.footer.language} />
+          </span>
           <ThemeToggle className={styles.themeToggle} />
         </div>
       </Container>
