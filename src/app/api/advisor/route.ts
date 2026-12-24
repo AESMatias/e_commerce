@@ -1,38 +1,48 @@
 import { google } from "@ai-sdk/google";
 import {
-  convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
-  stepCountIs,
   streamText,
   tool,
-  type UIMessage,
+  type ModelMessage,
 } from "ai";
+import { after } from "next/server";
 import { z } from "zod";
 import { interpolate } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
+import {
+  checkLength,
+  costMicros,
+  DEFAULT_MODEL,
+  DEFAULT_THINKING,
+  MAX_CONVERSATION_CHARS,
+  MAX_MESSAGE_CHARS,
+  MAX_MESSAGES,
+  MAX_OUTPUT_TOKENS,
+  MAX_WORDS,
+  MIN_WORDS_FIRST,
+} from "@/lib/advisor/limits";
 import { buildAdvisorSystemPrompt } from "@/lib/advisor/prompt";
 import { buildCachedRecommendation, findMatchingScenario } from "@/lib/advisor/scenarios";
 import { saveRecommendation } from "@/lib/advisor/recommendations";
+import { identifyVisitor, VISITOR_COOKIE } from "@/lib/advisor/visitor";
 import { getCatalog } from "@/lib/catalog";
+import { serverEnv } from "@/lib/env";
 import { formatPrice } from "@/lib/format";
-import { checkAdvisorRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkAdvisorBurst, getClientIp, reserveQuestion } from "@/lib/rate-limit";
 import type { PackageRecommendation } from "@/types/advisor";
 import type { Service } from "@/types/catalog";
 
 export const maxDuration = 30;
 
-// Override with GOOGLE_ADVISOR_MODEL when Google retires or renames a model.
-const MODEL = process.env.GOOGLE_ADVISOR_MODEL?.trim() || "gemini-3.6-flash";
-const MAX_MESSAGES = 10;
-const MAX_MESSAGE_CHARS = 500;
-const MAX_INPUT_CHARS = 3000;
+const MODEL = process.env.GOOGLE_ADVISOR_MODEL?.trim() || DEFAULT_MODEL;
+const THINKING = process.env.GOOGLE_ADVISOR_THINKING?.trim() || DEFAULT_THINKING;
 
 const requestSchema = z.object({
   messages: z
     .array(
       z.looseObject({
-        role: z.enum(["user", "assistant", "system"]),
+        role: z.enum(["user", "assistant"]),
         parts: z.array(z.looseObject({ type: z.string() })),
       }),
     )
@@ -40,12 +50,26 @@ const requestSchema = z.object({
     .max(MAX_MESSAGES),
 });
 
-function messageTextLength(message: UIMessage): number {
-  return message.parts.reduce((sum, part) => (part.type === "text" ? sum + part.text.length : sum), 0);
-}
+/** Rough size of the tool definition sent with every question */
+const TOOL_CHARS = 1200;
 
-function textLength(messages: UIMessage[]): number {
-  return messages.reduce((total, message) => total + messageTextLength(message), 0);
+type Turn = { role: "user" | "assistant"; content: string };
+
+/** Only the words. The history comes from the browser, so tool results in it prove nothing. */
+function toTurns(messages: z.infer<typeof requestSchema>["messages"]): Turn[] {
+  return messages
+    .map(({ role, parts }) => ({
+      role,
+      content: parts
+        .map((part) => {
+          if (part.type === "text" && typeof part.text === "string") return part.text;
+          const slug = (part.input as { packageSlug?: unknown } | undefined)?.packageSlug;
+          return part.type === "tool-recommendPackage" && typeof slug === "string" ? `(Recommended: ${slug})` : "";
+        })
+        .filter(Boolean)
+        .join("\n"),
+    }))
+    .filter((turn) => turn.content);
 }
 
 function plainTextResponse(body: string, status: number, headers?: HeadersInit): Response {
@@ -57,10 +81,10 @@ export async function POST(request: Request) {
   const { locale, t } = await getDictionary();
   const errors = t.advisor.errors;
 
-  const rateLimit = await checkAdvisorRateLimit(getClientIp(request));
-  if (!rateLimit.ok) {
-    const message = rateLimit.scope === "ip" ? errors.tooManyFromIp : errors.tooManyGlobal;
-    return plainTextResponse(message, 429, { "retry-after": String(rateLimit.retryAfterSeconds) });
+  const ip = getClientIp(request);
+  const burst = checkAdvisorBurst(ip);
+  if (!burst.ok) {
+    return plainTextResponse(errors.tooFast, 429, { "retry-after": String(burst.retryAfterSeconds) });
   }
 
   let body: unknown;
@@ -75,22 +99,26 @@ export async function POST(request: Request) {
     return plainTextResponse(errors.invalidBody, 400);
   }
 
-  const messages = parsed.data.messages as unknown as UIMessage[];
-  const lastMessage = messages[messages.length - 1];
-  if (lastMessage?.role === "user" && messageTextLength(lastMessage) > MAX_MESSAGE_CHARS) {
-    return plainTextResponse(interpolate(errors.messageTooLong, { max: MAX_MESSAGE_CHARS }), 413);
+  const turns = toTurns(parsed.data.messages);
+  const last = turns.at(-1);
+  if (!last || last.role !== "user") return plainTextResponse(errors.invalidBody, 400);
+
+  const isFirst = turns.length === 1;
+  const problem = checkLength(last.content, isFirst);
+  if (problem === "short") {
+    return plainTextResponse(interpolate(errors.messageTooShort, { min: MIN_WORDS_FIRST }), 422);
+  }
+  if (problem === "long") {
+    return plainTextResponse(interpolate(errors.messageTooLong, { words: MAX_WORDS, max: MAX_MESSAGE_CHARS }), 413);
   }
 
-  if (textLength(messages) > MAX_INPUT_CHARS) {
+  const conversationChars = turns.reduce((sum, turn) => sum + turn.content.length, 0);
+  if (conversationChars > MAX_CONVERSATION_CHARS) {
     return plainTextResponse(errors.conversationTooLong, 413);
   }
 
-  const firstUserText =
-    messages.length === 1 && lastMessage?.role === "user"
-      ? lastMessage.parts.find((part) => part.type === "text")?.text ?? ""
-      : "";
-
-  const cachedScenario = findMatchingScenario(firstUserText);
+  // Saved answers cost nothing, so they do not count as questions
+  const cachedScenario = isFirst ? findMatchingScenario(last.content) : null;
   if (cachedScenario) {
     let catalog: Service[] = [];
     try {
@@ -177,21 +205,49 @@ export async function POST(request: Request) {
     },
   });
 
+  const system = buildAdvisorSystemPrompt(catalog, locale);
+  const visitor = identifyVisitor(request, ip, serverEnv.supabaseSecretKey);
+  const reservation = await reserveQuestion(visitor, MODEL, system.length + TOOL_CHARS + conversationChars);
+  if (!reservation.ok) {
+    const message = reservation.scope === "visitor" ? errors.tooManyFromVisitor : errors.budgetUsedUp;
+    return plainTextResponse(message, 429, { "retry-after": String(reservation.retryAfterSeconds) });
+  }
+
+  let spent = 0;
+  let failed = false;
+
   const result = streamText({
     model: google(MODEL),
-    system: buildAdvisorSystemPrompt(catalog, locale),
-    messages: convertToModelMessages(messages),
+    system,
+    messages: turns satisfies ModelMessage[],
     tools: { recommendPackage },
-    stopWhen: stepCountIs(3),
-    temperature: 0.4,
-    maxOutputTokens: 800,
+    maxOutputTokens: MAX_OUTPUT_TOKENS,
     maxRetries: 1,
-  });
-
-  return result.toUIMessageStreamResponse({
-    onError: (error) => {
+    providerOptions: { google: { thinkingConfig: { thinkingLevel: THINKING } } },
+    onStepFinish: ({ usage }) => {
+      const input = usage.inputTokens ?? 0;
+      // The total includes thinking, which is billed as output
+      spent += costMicros(MODEL, input, Math.max((usage.totalTokens ?? 0) - input, usage.outputTokens ?? 0));
+    },
+    onError: ({ error }) => {
+      failed = true;
       console.error("[advisor] model call failed", { model: MODEL, error });
-      return errors.modelFailed;
     },
   });
+
+  // Runs to the end even if the visitor leaves, so the cost is always recorded
+  after(async () => {
+    await result.consumeStream();
+    if (spent > 0 || failed) await reservation.settle(spent);
+  });
+
+  const headers = new Headers();
+  if (visitor.newCookie) {
+    headers.set(
+      "set-cookie",
+      `${VISITOR_COOKIE}=${visitor.newCookie}; Path=/api/advisor; Max-Age=86400; HttpOnly; Secure; SameSite=Strict`,
+    );
+  }
+
+  return result.toUIMessageStreamResponse({ headers, onError: () => errors.modelFailed });
 }

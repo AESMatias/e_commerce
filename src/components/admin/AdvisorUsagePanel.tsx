@@ -1,7 +1,7 @@
 import { interpolate, intlLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getDictionary } from "@/i18n/server";
-import type { AdvisorUsage, LimitUsage } from "@/lib/rate-limit";
+import type { AdvisorUsage, BudgetUsage } from "@/lib/rate-limit";
 import styles from "./AdvisorUsagePanel.module.css";
 
 type AdvisorUsagePanelProps = {
@@ -13,14 +13,17 @@ type AdvisorUsagePanelProps = {
 function formatCountdown(from: Date, to: Date): string {
   const totalMinutes = Math.max(0, Math.ceil((to.getTime() - from.getTime()) / 60_000));
   const hours = Math.floor(totalMinutes / 60);
+  if (hours >= 48) return `${Math.floor(hours / 24)} d`;
   const minutes = totalMinutes % 60;
   if (hours === 0) return `${minutes} min`;
   return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
 }
 
+const formatUsd = (value: number) => `$${value.toFixed(3)}`;
+
 type UsageMeterProps = {
   label: string;
-  usage: LimitUsage;
+  usage: BudgetUsage;
   timezone: string;
   now: Date;
   locale: Locale;
@@ -28,7 +31,7 @@ type UsageMeterProps = {
 };
 
 function UsageMeter({ label, usage, timezone, now, locale, t }: UsageMeterProps) {
-  const exhausted = usage.used >= usage.limit;
+  const exhausted = usage.usedUsd >= usage.limitUsd * 0.98;
   const resetTime = usage.resetsAt.toLocaleTimeString(intlLocale(locale), {
     timeZone: timezone,
     hour: "2-digit",
@@ -39,15 +42,15 @@ function UsageMeter({ label, usage, timezone, now, locale, t }: UsageMeterProps)
     <div className={styles.card}>
       <dt className={styles.label}>{label}</dt>
       <dd className={styles.value}>
-        {usage.used} <span className={styles.limit}>/ {usage.limit}</span>
+        {formatUsd(usage.usedUsd)} <span className={styles.limit}>/ {formatUsd(usage.limitUsd)}</span>
       </dd>
       <dd>
         <progress
           className={styles.bar}
           data-exhausted={exhausted}
           aria-label={label}
-          max={usage.limit}
-          value={Math.min(usage.used, usage.limit)}
+          max={usage.limitUsd}
+          value={Math.min(usage.usedUsd, usage.limitUsd)}
         />
       </dd>
       <dd className={styles.meta}>
@@ -68,21 +71,14 @@ export async function AdvisorUsagePanel({ usage, timezone, now }: AdvisorUsagePa
         {t.usageTitle}
       </h2>
       <dl className={styles.grid}>
-        <UsageMeter label={t.usageToday} usage={usage.daily} timezone={timezone} now={now} locale={locale} t={t} />
-        <UsageMeter
-          label={interpolate(t.usageWindow, { minutes: usage.window.windowMinutes })}
-          usage={usage.window}
-          timezone={timezone}
-          now={now}
-          locale={locale}
-          t={t}
-        />
+        <UsageMeter label={t.usageToday} usage={usage.today} timezone={timezone} now={now} locale={locale} t={t} />
+        <UsageMeter label={t.usageMonth} usage={usage.month} timezone={timezone} now={now} locale={locale} t={t} />
         <div className={styles.card}>
           <dt className={styles.label}>{t.usagePerVisitor}</dt>
           <dd className={styles.value}>
-            {usage.perIp.limit} <span className={styles.limit}>/ {usage.perIp.windowMinutes} min</span>
+            {usage.perVisitor.limit}
           </dd>
-          <dd className={styles.meta}>{t.usagePerVisitorNote}</dd>
+          <dd className={styles.meta}>{interpolate(t.usagePerVisitorNote, { limit: usage.perVisitor.proxyLimit })}</dd>
         </div>
       </dl>
     </section>

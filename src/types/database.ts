@@ -272,9 +272,21 @@ export type Database = {
         Args: { p_session_id: string };
         Returns: string;
       };
-      consume_advisor_quota: {
-        Args: { p_daily_limit: number; p_window_limit: number; p_window_seconds: number };
-        Returns: number;
+      reserve_advisor_question: {
+        Args: {
+          p_keys: string[];
+          p_limits: number[];
+          p_cost: number;
+          p_daily_budget: number;
+          p_month_budget: number;
+        };
+        Returns:
+          | { scope: "visitor" | "day" | "month"; retry: number }
+          | { scope: null; day: string; month: string };
+      };
+      settle_advisor_question: {
+        Args: { p_day: string; p_month: string; p_reserved: number; p_cost: number };
+        Returns: undefined;
       };
       create_booking_hold: {
         Args: {

@@ -52,8 +52,10 @@ export const privacyEs = {
       <h3>Datos técnicos</h3>
       <ul>
         <li>
-          Tu dirección IP, que se usa durante unos minutos en la memoria del servidor para limitar
-          cuántos mensajes se pueden enviar al asesor. No la guardamos en nuestra base de datos.
+          Para limitar cuántas preguntas se le pueden hacer al asesor contamos por dirección IP, por
+          un identificador calculado con características de tu equipo (pantalla, gráficos, zona
+          horaria) y por una cookie. Solo guardamos códigos cifrados que cambian cada día y vencen
+          al terminar el día. No los usamos para nada más.
         </li>
         <li>
           Los registros estándar de solicitudes que guarda nuestro proveedor de hosting por
@@ -69,6 +71,7 @@ export const privacyEs = {
       <ul>
         <li>Tu preferencia de tema claro u oscuro, guardada en tu navegador.</li>
         <li>Una cookie que recuerda el idioma que elegiste para el sitio.</li>
+        <li>Una cookie que dura un día y cuenta tus preguntas al asesor IA.</li>
         <li>
           Una cookie de sesión para el panel de administración del dueño del sitio, que nunca se
           crea para los visitantes.

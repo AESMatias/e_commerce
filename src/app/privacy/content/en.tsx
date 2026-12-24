@@ -52,8 +52,10 @@ export const privacyEn = {
       <h3>Technical data</h3>
       <ul>
         <li>
-          Your IP address, used for a few minutes in server memory to limit how many messages can
-          be sent to the advisor. We do not store it in our database.
+          To limit how many questions the advisor can be asked we count by IP address, by an
+          identifier worked out from traits of your device (screen, graphics, time zone) and by a
+          cookie. We only store keyed hashes that change every day and expire when the day ends. We
+          use them for nothing else.
         </li>
         <li>
           Standard request logs kept by our hosting provider for security and troubleshooting.
@@ -68,6 +70,7 @@ export const privacyEn = {
       <ul>
         <li>Your light or dark theme preference, saved in your browser.</li>
         <li>A cookie that remembers the language you chose for the site.</li>
+        <li>A cookie that lasts one day and counts your questions to the AI advisor.</li>
         <li>A session cookie for the site owner&rsquo;s admin panel, never set for visitors.</li>
         <li>Cookies PayPal sets on its checkout page to prevent fraud.</li>
       </ul>

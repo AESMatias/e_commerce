@@ -11,7 +11,10 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
+import { interpolate } from "@/i18n/config";
 import { useI18n } from "@/i18n/I18nProvider";
+import { deviceHeader } from "@/lib/advisor/device";
+import { checkLength, countWords, MAX_MESSAGE_CHARS, MAX_WORDS, MIN_WORDS_FIRST } from "@/lib/advisor/limits";
 import { cx } from "@/lib/cx";
 import { isPackageRecommendation } from "@/types/advisor";
 import { PackageRecommendationCard } from "./PackageRecommendationCard";
@@ -20,7 +23,10 @@ import styles from "./AdvisorChat.module.css";
 export function AdvisorChat() {
   const { t } = useI18n();
   const { messages, sendMessage, status, error } = useChat({
-    transport: new DefaultChatTransport({ api: "/api/advisor" }),
+    transport: new DefaultChatTransport({
+      api: "/api/advisor",
+      headers: async () => ({ "x-device": await deviceHeader() }),
+    }),
   });
   const [input, setInput] = useState("");
   // Keeps the border light on until the pulse that is playing finishes, so an
@@ -30,6 +36,8 @@ export function AdvisorChat() {
 
   const isBusy = status === "submitted" || status === "streaming";
   const isGlowing = isBusy || isFinishingPulse;
+  const isFirst = messages.length === 0;
+  const problem = checkLength(input, isFirst);
 
   useEffect(() => {
     const element = scrollRef.current;
@@ -38,7 +46,7 @@ export function AdvisorChat() {
 
   function send(text: string) {
     const value = text.trim();
-    if (!value || isBusy) return;
+    if (isBusy || checkLength(value, isFirst)) return;
     setInput("");
     setIsFinishingPulse(true);
     void sendMessage({ text: value });
@@ -149,16 +157,22 @@ export function AdvisorChat() {
           onKeyDown={handleKeyDown}
           placeholder={t.advisor.placeholder}
           rows={2}
-          maxLength={500}
+          maxLength={MAX_MESSAGE_CHARS}
+          aria-describedby="advisor-hint"
           disabled={isBusy}
         />
         <Button
           type="submit"
           className={styles.send}
-          disabled={isBusy || input.trim().length === 0}
+          disabled={isBusy || problem !== null}
         >
           {t.advisor.send}
         </Button>
+        <p id="advisor-hint" className={styles.hint} data-over={problem === "long"}>
+          {isFirst && problem === "short"
+            ? interpolate(t.advisor.minWords, { min: MIN_WORDS_FIRST })
+            : interpolate(t.advisor.wordCount, { count: countWords(input), max: MAX_WORDS })}
+        </p>
       </form>
     </div>
   );

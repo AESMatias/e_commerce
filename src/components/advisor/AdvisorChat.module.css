@@ -227,6 +227,7 @@
 /* Composer */
 .composer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
@@ -234,8 +235,21 @@
   background-color: var(--color-surface-raised);
 }
 
+.hint {
+  flex-basis: 100%;
+  margin-top: calc(var(--space-1) * -1);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.hint[data-over="true"] {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
 .textarea {
   flex: 1;
+  min-width: 0;
   min-height: 3rem;
   padding: var(--space-3);
   border: 1px solid var(--color-border);
